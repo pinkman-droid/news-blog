@@ -10,9 +10,10 @@
 
 ## 초안 만들기
 1. 카드: 아침 브리핑 캔버스(slug cfee641e-c37e-4f80-be36-ea84dd348f53)의 `project/YYYY-MM-DD.dc.html` 을 read_file(paths)로 받아
-   `python3 -I tools/rvlib.py card <받은파일> YYYY-MM-DD "목록 제목"`
+   `python3 -I tools/rvlib.py card <받은파일> YYYY-MM-DD "제목" "첫 화면용 짧은 요약"`
+   - 제목은 첫 화면과 글 페이지의 큰 제목으로 쓴다. 요약은 80자 안팎 두 문장. 카드 내용에 있는 사실만 쓴다. 빼면 "오늘의 한 줄"이 잘려서 나온다.
 2. 노트(평일): https://humblefactory.co.kr/category/transcript/ 에서 그날 전문 글을 찾아 WebFetch로 코너별 요약 → spec.json 작성 → `python3 -I tools/mknote.py spec.json` (형식은 tools/mknote.py 상단 참고). 전문이 없는 코너는 만들지 않고 안내문에 적는다.
-3. 두 스크립트 모두 index.html 을 자동 갱신한다. 스크린샷으로 모양을 확인한 뒤 `draft/…` 브랜치로 push.
+3. 두 스크립트 모두 index.html 을 자동 갱신하고, 모든 글의 상단·카톡 미리보기·이전/다음 링크를 맞춘다(그래서 다른 날짜 글도 함께 바뀐다. 모두 커밋한다). 병합 때 index.html 이나 이전/다음 링크가 충돌하면 한쪽을 고른 뒤 `python3 -I tools/rvlib.py index` 를 다시 실행한다. 스크린샷으로 모양을 확인한 뒤 `draft/…` 브랜치로 push.
 
 ## 게시 ("올려")
 1. `git checkout main && git pull && git merge --no-ff draft/…` (또는 필요한 파일만 체크아웃) → `git push origin main`.
