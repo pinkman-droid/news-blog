@@ -46,6 +46,16 @@ footer{border-top:2px solid var(--ink);padding-top:16px;color:var(--muted);font-
 .pn small{display:block;color:var(--muted)}.pn b{font:700 17px/1.45 var(--serif)}
 .pn a:hover b,#rows a:hover strong,.front a:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 
+/* 주간 글 */
+.prose{display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.75}
+.prose h2{font:700 23px/1.4 var(--serif);letter-spacing:-.02em;margin-top:8px}
+.prose ul{padding-left:1.1em}.prose li+li{margin-top:6px}
+.mine{border-block:3px double var(--ink);padding:14px 0 20px}
+.flow{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.flow li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.flow b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.lead .flow{margin-top:20px}
+
 /* 첫 화면 */
 .home{max-width:1080px;display:block}
 .home ul{list-style:none;padding:0}.home a{color:inherit;text-decoration:none}
@@ -68,6 +78,6 @@ button{font:inherit;color:inherit;background:none;min-height:44px;cursor:pointer
 #rows a{display:grid;grid-template-columns:62px 32px minmax(0,1fr);gap:10px;align-items:baseline;padding:14px 0}
 #rows strong{font:700 18px/1.45 var(--serif)}
 time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.k{font-size:14px;font-weight:600;color:var(--muted)}.k.notes{color:var(--accent)}
+.k{font-size:14px;font-weight:600;color:var(--muted)}.k.weekly{color:var(--accent)}
 #more{width:100%;margin-top:16px;font-weight:600;border:1px solid var(--ink)}
 @media (max-width:760px){.front{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:20px}aside{border:0;padding:0}}
