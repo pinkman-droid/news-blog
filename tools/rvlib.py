@@ -133,23 +133,25 @@ def _ticker(c):
 
 def make_index():
     weekly, cards, notes = _items('weekly'), _items('cards'), _items('notes')
-    top = (weekly or cards)[:1]  # 맨 위 큰 글: 최신 주간 글. 아직 없으면 마지막 뉴스 카드
+    # 맨 위 큰 글: 주간 글과 뉴스 카드 중 가장 최근 것(같은 날이면 주간 글). 주간 글이 밀려나면 옆 칸에 남긴다.
+    top = sorted(weekly + cards, key=lambda r: (r['date'], r['kind'] == 'weekly'), reverse=True)[:1]
+    side = [r for r in weekly[:1] if r not in top]
     _sync(weekly)
     _sync(cards)
     _sync(notes)
     newest = max(r['date'] for r in weekly + cards + notes)
     d = datetime.date.fromisoformat(newest)
-    note = ''
+    note = ''.join(f'<a class="nt" href="{w["href"]}"><small>이번 주 뉴스RV, {_short(w["date"])}</small><h2>{html.escape(w["title"])}</h2></a>' for w in side)
     if notes:
         n = notes[0]
-        note = (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
+        note += (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
                 + ''.join(f'<li>{html.escape(h)}</li>' for h in n['heads'][:4]) + '</ul></a>')
-    old = sorted([r for r in weekly + cards + notes[1:] if r not in top], key=lambda r: (r['date'], r['kind'] != 'notes'), reverse=True)
+    old = sorted([r for r in weekly + cards + notes[1:] if r not in top + side], key=lambda r: (r['date'], r['kind'] != 'notes'), reverse=True)
     rows = '\n'.join(
         f'<li data-k="{r["kind"]}"><a href="{r["href"]}"><time datetime="{r["date"]}">{_short(r["date"])}</time>'
         f'<span class="k {r["kind"]}">{SHORT[r["kind"]]}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in old)
     body = f'''<header class="mast"><h1>{SITE}</h1><p>{TAGLINE}</p></header>
-<div class="bar"><span>{d.year}년 {d.month}월 {d.day}일 {"월화수목금토일"[d.weekday()]}요일</span><span>주간 뉴스와 방송 노트</span></div>
+<div class="bar"><span>{d.year}년 {d.month}월 {d.day}일 {"월화수목금토일"[d.weekday()]}요일</span><span>뉴스 카드와 방송 노트</span></div>
 <main>
 <div class="front">{_lead(top[0]) if top else ""}
 <aside>{_ticker(top[0]) if top else ""}{note}</aside></div>
