@@ -2,7 +2,7 @@
 
 사용법
   python3 -I tools/rvlib.py card  <캔버스.dc.html> <YYYY-MM-DD> "<제목>" ["<첫 화면용 짧은 요약>"]
-  python3 -I tools/rvlib.py index          # 첫 화면을 다시 만들고, 모든 글의 상단·공유 정보·이전/다음 링크를 맞춘다(여러 번 실행해도 안전)
+  python3 -I tools/rvlib.py index          # weekly/, cards/, notes/ 를 읽어 첫 화면을 다시 만들고, 모든 글의 상단·공유 정보·이전/다음 링크를 맞춘다(여러 번 실행해도 안전)
 뉴스공장 노트는 notes/YYYY-MM-DD.html 을 직접 쓰되, page()와 meta('note', ...)를 쓰면 목록에 자동 반영된다.
 """
 import datetime
@@ -14,7 +14,8 @@ import sys
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Noto+Serif+KR:wght@700;900&amp;display=swap">'
 URL = "https://pinkman-droid.github.io/news-blog/"
 TAGLINE = "뉴스를 싣고 달리는 작은 이동식 편집국"
-KIND = {"cards": "뉴스 카드", "notes": "뉴스공장 노트"}
+KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "뉴스공장 노트"}
+SHORT = {"weekly": "주간", "cards": "카드", "notes": "노트"}
 SITE = "제시핑크맨의 뉴스RV"
 NAV = '<nav class="top"><a href="../index.html">← ' + SITE + '</a></nav>\n'
 AI_CARD = '<p class="notice">AI(Claude)가 공개 기사를 바탕으로 정리한 글입니다. 오류가 있을 수 있으니 중요한 내용은 출처 원문을 확인해 주세요. 투자 권유가 아닙니다.</p>'
@@ -115,8 +116,8 @@ def _sync(rows):
 
 def _lead(c):
     art = _find(r'<div class="art">\s*(<svg.*?</svg>)', c['text'])
-    art = f'<div class="art">{art}</div>' if art else ''
-    return (f'<a class="lead" href="{c["href"]}"><small>오늘의 뉴스 카드, {_short(c["date"])}</small><h2>{html.escape(c["title"])}</h2>'
+    art = f'<div class="art">{art}</div>' if art else _find(r'(<ol class="flow">.*?</ol>)', c['text'])
+    return (f'<a class="lead" href="{c["href"]}"><small>{KIND[c["kind"]]}, {_short(c["date"])}</small><h2>{html.escape(c["title"])}</h2>'
             f'<p>{html.escape(_cut(c["sum"], 110))}</p>{art}</a>')
 
 
@@ -131,26 +132,30 @@ def _ticker(c):
 
 
 def make_index():
-    cards, notes = _items('cards'), _items('notes')
+    weekly, cards, notes = _items('weekly'), _items('cards'), _items('notes')
+    # 맨 위 큰 글: 주간 글과 뉴스 카드 중 가장 최근 것(같은 날이면 주간 글). 주간 글이 밀려나면 옆 칸에 남긴다.
+    top = sorted(weekly + cards, key=lambda r: (r['date'], r['kind'] == 'weekly'), reverse=True)[:1]
+    side = [r for r in weekly[:1] if r not in top]
+    _sync(weekly)
     _sync(cards)
     _sync(notes)
-    newest = max(r['date'] for r in cards + notes)
+    newest = max(r['date'] for r in weekly + cards + notes)
     d = datetime.date.fromisoformat(newest)
-    note = ''
+    note = ''.join(f'<a class="nt" href="{w["href"]}"><small>이번 주 뉴스RV, {_short(w["date"])}</small><h2>{html.escape(w["title"])}</h2></a>' for w in side)
     if notes:
         n = notes[0]
-        note = (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
+        note += (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
                 + ''.join(f'<li>{html.escape(h)}</li>' for h in n['heads'][:4]) + '</ul></a>')
-    old = sorted(cards[1:] + notes[1:], key=lambda r: (r['date'], r['kind'] == 'cards'), reverse=True)
+    old = sorted([r for r in weekly + cards + notes[1:] if r not in top + side], key=lambda r: (r['date'], r['kind'] != 'notes'), reverse=True)
     rows = '\n'.join(
         f'<li data-k="{r["kind"]}"><a href="{r["href"]}"><time datetime="{r["date"]}">{_short(r["date"])}</time>'
-        f'<span class="k {r["kind"]}">{"카드" if r["kind"] == "cards" else "노트"}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in old)
+        f'<span class="k {r["kind"]}">{SHORT[r["kind"]]}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in old)
     body = f'''<header class="mast"><h1>{SITE}</h1><p>{TAGLINE}</p></header>
-<div class="bar"><span>{d.year}년 {d.month}월 {d.day}일 {"월화수목금토일"[d.weekday()]}요일</span><span>서울 아침판</span></div>
+<div class="bar"><span>{d.year}년 {d.month}월 {d.day}일 {"월화수목금토일"[d.weekday()]}요일</span><span>뉴스 카드와 방송 노트</span></div>
 <main>
-<div class="front">{_lead(cards[0]) if cards else ""}
-<aside>{_ticker(cards[0]) if cards else ""}{note}</aside></div>
-<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="cards" aria-pressed="false">뉴스 카드</button><button type="button" data-f="notes" aria-pressed="false">뉴스공장 노트</button></div></div>
+<div class="front">{_lead(top[0]) if top else ""}
+<aside>{_ticker(top[0]) if top else ""}{note}</aside></div>
+<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
 <ul id="rows">
 {rows}
 </ul><button type="button" id="more" hidden>더 보기</button></section>
