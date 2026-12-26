@@ -155,7 +155,7 @@ def make_index():
 <main>
 <div class="front">{_lead(top[0]) if top else ""}
 <aside>{_ticker(top[0]) if top else ""}{note}</aside></div>
-<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
+<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">뉴스공장 노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
 <ul id="rows">
 {rows}
 </ul><button type="button" id="more" hidden>더 보기</button></section>
