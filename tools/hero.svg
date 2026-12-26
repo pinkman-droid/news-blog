@@ -1,0 +1,14 @@
+<svg class="sc" viewBox="0 0 1200 440" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="노을 진 사막 도로를 달리는 캠핑카"><defs><linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--s1)"/><stop offset=".55" style="stop-color:var(--s2)"/><stop offset=".85" style="stop-color:var(--s3)"/></linearGradient></defs>
+<rect width="1200" height="440" fill="url(#sky)"/><circle cx="930" cy="215" r="74" fill="var(--sun)"/>
+<path d="M0 300V262H120L142 222H330L352 266H560L590 236H700L724 270H1010L1030 206H1160L1200 236V340H0Z" fill="var(--m1)"/>
+<path d="M0 340V300Q160 276 330 306T690 300 1010 296 1200 304V360H0Z" fill="var(--m2)"/><path d="M0 330Q300 312 640 334T1200 326V440H0Z" fill="var(--m3)"/>
+<path transform="translate(700 352) scale(.8)" d="M0 0V-70M0-24H-20V-48M0-34H18V-60" fill="none" stroke="var(--cac)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(1168 346) scale(.75)" d="M0 0V-70M0-24H-20V-48M0-34H18V-60" fill="none" stroke="var(--cac)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(560 342) scale(.45)" d="M0 0V-70M0-24H-20V-48M0-34H18V-60" fill="none" stroke="var(--cac)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 384H1200V440H0Z" fill="var(--rd)"/><path d="M0 414H1200" stroke="#ffd77a" stroke-width="5" stroke-dasharray="46 34"/><g transform="translate(770 262)"><ellipse cx="172" cy="141" rx="190" ry="9" fill="#000" opacity=".28"/>
+<path d="M14 18Q16 4 32 4H262Q282 4 290 18L304 52 336 66Q348 72 348 86V122H8V34Z" fill="#fbf3e4"/>
+<path d="M8 92H348V122H8Z" fill="#d9c7ab"/><path d="M10 70H306L346 82V94H8Z" fill="#e4572e"/><path d="M9 62H303L306 68H9Z" fill="#f4a340"/>
+<path d="M262 20H283L298 56H262Z" fill="#234b5a"/><path d="M268 20H276L290 56H280Z" fill="#fff" opacity=".28"/>
+<g fill="#ffd77a" stroke="#234b5a" stroke-width="4"><rect x="34" y="22" width="52" height="32" rx="5"/><rect x="104" y="22" width="52" height="32" rx="5"/></g><path d="M60 22V54M130 22V54" stroke="#234b5a" stroke-width="3"/>
+<rect x="186" y="18" width="44" height="98" rx="5" fill="#f3e6cf" stroke="#b79f7c" stroke-width="3"/><rect x="195" y="26" width="26" height="26" rx="3" fill="#234b5a"/><circle cx="222" cy="78" r="3" fill="#7d6748"/>
+<path d="M60 4V-8H112V4M150 4V-4H176V4" fill="#d9c7ab"/><path d="M232 4V-34M232-34l-12-9M232-34l12-9" stroke="#234b5a" stroke-width="3" fill="none"/>
+<rect x="336" y="96" width="14" height="10" rx="3" fill="#fff2b0"/><rect x="2" y="114" width="352" height="9" rx="4" fill="#6e7f86"/>
+<g><circle cx="76" cy="122" r="22" fill="#1d2328"/><circle cx="76" cy="122" r="10" fill="#c9d1d4"/><circle cx="282" cy="122" r="22" fill="#1d2328"/><circle cx="282" cy="122" r="10" fill="#c9d1d4"/></g></g></svg>

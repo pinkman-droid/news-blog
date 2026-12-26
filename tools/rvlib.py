@@ -11,7 +11,8 @@ import pathlib
 import re
 import sys
 
-FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Noto+Serif+KR:wght@700;900&amp;display=swap">'
+FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Black+Han+Sans&amp;display=swap">'
+TOOLS = pathlib.Path(__file__).resolve().parent
 URL = "https://pinkman-droid.github.io/news-blog/"
 TAGLINE = "뉴스를 싣고 달리는 작은 이동식 편집국"
 KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "뉴스공장 노트"}
@@ -94,12 +95,13 @@ def _og(title, desc, path, kind):
 
 def _sync(rows):
     """이미 만들어진 글 페이지의 상단, 제목, 공유 정보, 이전/다음 링크를 현재 디자인에 맞춘다. 본문은 건드리지 않는다."""
+    icon = (TOOLS / 'rv.svg').read_text().strip()
     for i, r in enumerate(rows):
         t, title = r['text'], html.escape(r['title'])
         t = re.sub(r'<!--rv:(og|pn)-->.*?<!--/rv:\1-->\n?', '', t, flags=re.S)
         t = re.sub(r'<title>.*?</title>', lambda _: f'<title>{title} | {SITE}</title>', t, count=1, flags=re.S)
         t = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', lambda _: FONT, t, count=1)
-        t = re.sub(r'<nav class="top">.*?</nav>', lambda _: f'<nav class="top"><a href="../index.html">{SITE}</a><span>{KIND[r["kind"]]}</span></nav>', t, count=1, flags=re.S)
+        t = re.sub(r'<nav class="top">.*?</nav>', lambda _: f'<nav class="top"><a href="../index.html">{icon}{SITE}</a><span>{KIND[r["kind"]]}</span></nav>', t, count=1, flags=re.S)
         t = t.replace('<h1>뉴스 카드 레터</h1>', f'<h1>{title}</h1>', 1)
         t = t.replace('</head>', _og(r['title'], r['sum'], r['href'], 'article') + '</head>', 1)
         links = ''
@@ -115,10 +117,9 @@ def _sync(rows):
 
 
 def _lead(c):
-    art = _find(r'<div class="art">\s*(<svg.*?</svg>)', c['text'])
-    art = f'<div class="art">{art}</div>' if art else _find(r'(<ol class="flow">.*?</ol>)', c['text'])
+    flow = _find(r'(<ol class="flow">.*?</ol>)', c['text'])  # 주간 글이면 한 주의 흐름도 보여 준다
     return (f'<a class="lead" href="{c["href"]}"><small>{KIND[c["kind"]]}, {_short(c["date"])}</small><h2>{html.escape(c["title"])}</h2>'
-            f'<p>{html.escape(_cut(c["sum"], 110))}</p>{art}</a>')
+            f'<p>{html.escape(_cut(c["sum"], 110))}</p>{flow}<span class="go">{KIND[c["kind"]]} 읽기</span></a>')
 
 
 def _ticker(c):
@@ -128,7 +129,7 @@ def _ticker(c):
         if name in ('코스피', '원·달러', '다우', '나스닥'):
             rows += f'<li><span>{name}</span><b>{val}</b><em class="{cls}">{chg}</em></li>'
     head = _find(r'class="ticker".*?<h2>(.*?)</h2>', c['text'])
-    return f'<h3>{head}</h3><ul class="tk">{rows}</ul>' if rows else ''
+    return f'<section class="tkb"><div class="w"><ul class="tk">{rows}</ul><h2>{head}</h2></div></section>' if rows else ''
 
 
 def make_index():
@@ -139,9 +140,7 @@ def make_index():
     _sync(weekly)
     _sync(cards)
     _sync(notes)
-    newest = max(r['date'] for r in weekly + cards + notes)
-    d = datetime.date.fromisoformat(newest)
-    note = ''.join(f'<a class="nt" href="{w["href"]}"><small>이번 주 뉴스RV, {_short(w["date"])}</small><h2>{html.escape(w["title"])}</h2></a>' for w in side)
+    note = ''.join(f'<a class="nt weekly" href="{w["href"]}"><small>이번 주 뉴스RV, {_short(w["date"])}</small><h2>{html.escape(w["title"])}</h2></a>' for w in side)
     if notes:
         n = notes[0]
         note += (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
@@ -150,11 +149,11 @@ def make_index():
     rows = '\n'.join(
         f'<li data-k="{r["kind"]}"><a href="{r["href"]}"><time datetime="{r["date"]}">{_short(r["date"])}</time>'
         f'<span class="k {r["kind"]}">{SHORT[r["kind"]]}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in old)
-    body = f'''<header class="mast"><h1>{SITE}</h1><p>{TAGLINE}</p></header>
-<div class="bar"><span>{d.year}년 {d.month}월 {d.day}일 {"월화수목금토일"[d.weekday()]}요일</span><span>뉴스 카드와 방송 노트</span></div>
-<main>
+    hero = (f'<header class="hero">{(TOOLS / "hero.svg").read_text().strip()}<div class="w"><h1>{SITE}</h1><p>{TAGLINE}</p></div></header>\n'
+            + (_ticker(top[0]) if top else ''))
+    body = f'''<main>
 <div class="front">{_lead(top[0]) if top else ""}
-<aside>{_ticker(top[0]) if top else ""}{note}</aside></div>
+<aside>{note}</aside></div>
 <section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">뉴스공장 노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
 <ul id="rows">
 {rows}
@@ -163,7 +162,7 @@ def make_index():
 <p class="notice">이 블로그의 글은 AI(Claude)의 도움으로 작성합니다. 방송 노트의 주장은 해당 출연자의 것입니다.</p>
 <script src="assets/home.js"></script>'''
     out = page(SITE, '', body, _og(SITE, TAGLINE, '', 'website'), suffix=False)
-    pathlib.Path('index.html').write_text(out.replace('<div class="wrap">', '<div class="wrap home">', 1))
+    pathlib.Path('index.html').write_text(out.replace('<body>\n', f'<body class="home">\n{hero}\n', 1))
 
 
 if __name__ == '__main__':
