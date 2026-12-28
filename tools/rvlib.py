@@ -168,7 +168,7 @@ def make_index():
 
 
 # 대문의 방 주소. 회전문은 티스토리에 도메인을 등록한 뒤 archive. 주소로 바꾼다.
-VOICE = "https://voice.pinkmanlab.com/"
+VOICE = "/voice/"
 ARCHIVE = "https://revolving-door-kr.tistory.com/"
 LAB, LAB_TAG = "Pinkman Lab", "뉴스를 읽고, 불편을 모으고, 회전문을 기록하는 실험실"
 FLASK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 5h7M14 5v8.500L7.600 24.500Q6.500 27 9.200 27h13.600q2.700 0 1.600-2.500L18 13.500V5M10.800 20h10.400"/></svg>'

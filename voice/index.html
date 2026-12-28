@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불편 접수창구</title>
+<meta name="description" content="사소해도 괜찮아요. 일상의 불편을 접수하고, 서로의 불편에 공감하고, 골라 뽑은 불편을 전시합니다.">
+<meta property="og:title" content="불편 접수창구">
+<meta property="og:description" content="번호표 뽑고 일상의 불편을 털어놓는 곳. 모인 불편은 전시관에 걸립니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 상냥하고 살짝 능청스러운 동사무소 창구 — 불만도 정중하게 받는다
+   IDEA: 번호표 발권기(접수)와 미술관 벽(전시관) — 같은 불편이 창구에서 작품이 된다
+   PICTURE: 노란 발권기 판 위의 양식 + 현황판 / 전시관은 어두운 벽 위 흰 작품 캡션
+   COLOUR and TYPE: 발권기 노랑, 먹색, 경고 빨강 / Black Han Sans 제목, Noto Sans KR 본문, 전시 캡션만 Noto Serif KR
+   LAYOUT: 노란 밴드(양식·현황) → 탭 → 게시판 또는 전시관 → 안내 푸터 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#15120d);--ink:light-dark(#1b1712,#f5eee1);--mut:light-dark(#6b6253,#b3a892);--card:light-dark(#ffffff,#211d16);--line:light-dark(#e7dcc6,#3a3329);--y:light-dark(#ffcf33,#d9ab1c);--yd:light-dark(#f0b90b,#b88f10);--red:light-dark(#d4361f,#ff6b4f);--soft:light-dark(#fff3c4,#2b2516);--wall:#1c1a17;--wall2:#262320;--paper:#f7f3ea}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:10px max(5vw,16px);text-align:center}
+.top{background:var(--y);color:#1b1712}
+h1{font:400 clamp(34px,5vw,52px)/1.05 "Black Han Sans",sans-serif;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0 0 26px;font-size:17px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 2px 0 var(--yd),0 14px 30px rgba(60,40,0,.18)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.first{margin-top:0}
+.opt{font-weight:400;color:var(--mut)}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:96px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv{display:flex;align-items:center;gap:12px}
+.lv input{flex:1;accent-color:var(--red);height:44px}
+.lv output{min-width:7.5em;font-weight:700;color:var(--red);white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cnt{font-size:13px;color:var(--mut);text-align:right;margin-top:4px}
+.warn{font-size:13px;color:var(--mut);margin:14px 0 0}
+.btn{font:700 17px "Noto Sans KR",sans-serif;min-height:52px;width:100%;margin-top:14px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+.msg{font-size:14px;margin:10px 0 0;color:var(--red);min-height:1.2em}
+.ticket{margin-top:6px;border:2px dashed var(--ink);border-radius:12px;padding:16px 18px;background:var(--soft);display:none}
+.ticket.on{display:block;animation:slide .5s ease-out}
+@keyframes slide{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ticket.on{animation:none}}
+.tno{font:400 40px/1 "Black Han Sans",sans-serif;margin:4px 0 8px}
+.ticket p{margin:2px 0;font-size:14px}
+.stat h2{font:400 22px/1.2 "Black Han Sans",sans-serif;margin:0 0 14px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.big div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.big b{display:block;font:400 clamp(30px,4vw,40px)/1 "Black Han Sans",sans-serif}
+.big span{font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i em{display:block;height:100%;background:var(--red);border-radius:6px}
+.bar s{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px}
+.tabs a{display:flex;align-items:center;min-height:56px;padding:0 16px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.tools h2{font:400 30px/1.1 "Black Han Sans",sans-serif;margin:0 auto 0 0}
+.tools input{width:min(260px,100%)}
+.tools select{width:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.no{font:400 18px "Black Han Sans",sans-serif;color:var(--ink)}
+.tag{background:var(--soft);color:var(--ink);border-radius:6px;padding:1px 8px}
+.heat{color:var(--red);font-weight:700}
+.onwall{color:var(--ink);font-weight:700}
+.what{margin:0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wish{margin:0;font-size:14px;border-left:3px solid var(--y);padding-left:10px;overflow-wrap:anywhere}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:auto;padding-top:6px;font-size:13px;color:var(--mut)}
+.by{flex:1 1 12em}
+.me2{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--red);background:transparent;color:var(--red);cursor:pointer;white-space:nowrap}
+.me2[aria-pressed=true]{background:var(--red);color:#fff}
+.rep{font:inherit;font-size:13px;min-height:40px;border:0;background:none;color:var(--mut);cursor:pointer;text-decoration:underline;padding:0 4px}
+.more{display:block;margin:24px auto 0;font:inherit;font-weight:700;min-height:48px;padding:0 24px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--mut)}
+.gallery{background:var(--wall);color:#efe9dc;background-image:radial-gradient(ellipse at 50% -10%,#3a352c 0,transparent 60%)}
+.gallery h2{font:400 clamp(32px,4.5vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0 0 8px}
+.gallery .intro{color:#c9c0ae;margin:0 0 34px;max-width:60ch}
+.theme{margin:0 0 40px}
+.theme h3{font:700 20px/1.3 "Noto Serif KR",serif;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid #4a443a}
+.walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px}
+.work{background:var(--wall2);border-radius:4px;padding:28px 24px 22px;box-shadow:inset 0 0 0 1px #3d382f}
+.work blockquote{margin:0 0 22px;font:500 clamp(19px,2.2vw,22px)/1.55 "Noto Serif KR",serif;color:#fbf7ee;white-space:pre-wrap;overflow-wrap:anywhere}
+.cap{background:var(--paper);color:#1b1712;border-radius:2px;padding:14px 16px;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.cap b{display:block;font:700 15px "Noto Serif KR",serif;margin-bottom:4px}
+.cap p{margin:8px 0 0;font-size:14px;line-height:1.6}
+.cap .cn{color:#6b6253}
+.gallery .empty{border-color:#4a443a;color:#c9c0ae}
+footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--mut)}
+footer p{margin:4px 0}
+footer a{color:var(--mut)}
+@media(max-width:760px){.grid,.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>미리보기 모드예요. config.js에 Supabase 주소와 키를 넣으면 진짜 접수함이 열립니다. 지금 쓴 내용은 새로고침하면 사라져요.</div>
+<header class="band top">
+  <div class="wrap">
+    <a href="/" style="display:inline-block;padding:8px 0;color:inherit;font-size:15px;font-weight:600;text-decoration:none">← Pinkman Lab</a>
+    <h1>불편 접수창구</h1>
+    <p class="lead">사소해도 괜찮아요. 혼자 삼키던 불편도 모이면 데이터가 됩니다. 번호표 뽑고, 편하게 털어놓으세요.</p>
+    <div class="grid">
+      <form class="panel" id="f" novalidate>
+        <label class="first" id="catl">어떤 분야의 불편인가요?</label>
+        <div class="chips" id="cats" role="group" aria-labelledby="catl"></div>
+        <label for="what">무엇이 불편했나요?</label>
+        <textarea id="what" maxlength="400" placeholder="예) 지하철 환승통로 안내판이 반대 방향을 가리키고 있어요"></textarea>
+        <div class="cnt" id="wc">0 / 400</div>
+        <div class="row">
+          <div><label for="place">어디서·언제 <span class="opt">(선택)</span></label><input type="text" id="place" maxlength="60" placeholder="예) 서울역 4호선 환승통로"></div>
+          <div><label for="nick">닉네임 <span class="opt">(선택)</span></label><input type="text" id="nick" maxlength="20" placeholder="비우면 익명"></div>
+        </div>
+        <label for="wish">이렇게 바뀌면 좋겠어요 <span class="opt">(선택)</span></label>
+        <input type="text" id="wish" maxlength="160" placeholder="예) 바닥에 색깔 유도선만 있어도 좋겠어요">
+        <label for="lv">불편 지수</label>
+        <div class="lv"><input type="range" id="lv" min="1" max="5" value="3"><output id="lvo" for="lv">짜증 유발</output></div>
+        <p class="warn">접수한 내용은 누구나 볼 수 있어요. 이름·연락처·주소처럼 누군가를 알아볼 수 있는 정보는 빼고 써주세요. 링크와 전화번호는 자동으로 막혀요.</p>
+        <button class="btn" id="go" type="submit">번호표 뽑고 접수하기</button>
+        <p class="msg" id="msg" role="status"></p>
+        <div class="ticket" id="ticket" aria-live="polite"></div>
+      </form>
+      <aside class="panel stat">
+        <h2>창구 현황</h2>
+        <div class="big"><div><b id="tot">0</b><span>접수된 불편</span></div><div><b id="tv">0</b><span>"나도 불편해요"</span></div></div>
+        <div id="bars"></div>
+        <p class="note" id="note">접수함을 여는 중이에요…</p>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="보기 전환"><div class="wrap">
+  <a href="#board" id="tb">접수된 불편</a>
+  <a href="#exhibit" id="te">불편 전시관</a>
+</div></nav>
+
+<main>
+  <section class="band" id="vboard">
+    <div class="wrap">
+      <div class="tools">
+        <h2>접수된 불편들</h2>
+        <input type="text" id="q" placeholder="내용 검색" aria-label="내용 검색">
+        <select id="sort" aria-label="정렬"><option value="new">최신순</option><option value="vote">공감순</option><option value="heat">불편 지수순</option></select>
+      </div>
+      <div class="filters" id="fl" role="group" aria-label="분야 필터"></div>
+      <div class="list" id="list"></div>
+      <button class="more" id="more" type="button" hidden>더 보기</button>
+    </div>
+  </section>
+  <section class="band gallery" id="vexhibit" hidden>
+    <div class="wrap">
+      <h2>불편 전시관</h2>
+      <p class="intro">접수창구에 들어온 불편 가운데 큐레이터가 골라 벽에 건 작품들입니다. 누군가의 짜증이, 여기서는 시대의 기록이 됩니다.</p>
+      <div id="walls"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>불편 접수창구는 개인이 운영하는 비영리 기록 프로젝트예요. 접수 내용은 게시판과 전시관에 공개되고, 신고가 3건 쌓이면 자동으로 숨겨집니다.</p>
+    <p>원본 IP는 저장하지 않고, 도배 방지를 위해 알아볼 수 없게 바꾼 값만 잠시 씁니다.</p>
+    <p id="op" hidden></p>
+    <p><a href="admin.html">운영자 창구</a></p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.119.0.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=[['home','주거'],['move','교통'],['gov','행정·민원'],['work','직장'],['shop','소비·서비스'],['digital','앱·디지털'],['street','동네·거리'],['etc','기타']];
+const CN=Object.fromEntries(CATS);
+const LV=['','살짝 거슬림','꽤 불편함','짜증 유발','하루를 망침','폭발 직전'];
+const REPLY=['검토 후 언젠가 누군가가 처리할 예정입니다','담당자가 진지하게 한숨 쉬는 중입니다','불편 데이터 1건 적립 완료','당신의 불편, 헛되지 않게 쌓아두겠습니다','전시관 큐레이터가 눈여겨볼지도 모릅니다'];
+const ERR={rate_limited:'잠깐만요, 너무 빨리 누르고 계세요. 조금 쉬었다가 다시 와주세요.',no_links:'링크는 붙일 수 없어요. 글로만 적어주세요.',no_phone:'전화번호는 지워주세요. 개인정보 보호를 위해서예요.',no_email:'이메일 주소는 지워주세요. 개인정보 보호를 위해서예요.',banned:'쓸 수 없는 표현이 들어 있어요. 조금만 순화해 주세요.',too_short:'불편한 점을 두 글자 이상 적어주세요.',bad_input:'입력값을 다시 확인해 주세요.',not_found:'이미 숨겨졌거나 지워진 글이에요.'};
+const errMsg=e=>{const m=String(e&&e.message||'');for(const k in ERR)if(m.includes(k))return ERR[k];return '창구가 잠시 혼잡해요. 조금 뒤 다시 시도해 주세요.'};
+const cfg=window.SITE_CONFIG||{};
+const demo=!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY;
+const broken=!demo&&!window.supabase; // 부품을 못 불러오면 저장되는 척하지 않고 접수를 막는다
+const sb=demo||broken?null:window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let device=store.get('bp-device','');
+if(!/^[A-Za-z0-9-]{8,64}$/.test(device)){device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));store.set('bp-device',device)}
+const voted=new Set(store.get('bp-voted',[])),reported=new Set(store.get('bp-reported',[]));
+let rows=[],total=0,cat='etc',filter='all',shown=24,busy=false,demoId=0;
+
+$('#cats').innerHTML=CATS.map(([k,n])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
+$('#fl').innerHTML=[['all','전체'],...CATS].map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('');
+if(demo){$('#demo').hidden=false}
+if(cfg.OPERATOR){const p=$('#op');p.hidden=false;p.textContent='글 삭제 요청이나 문의: '+cfg.OPERATOR}
+
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;shown=24;document.querySelectorAll('#fl .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBoard()});
+$('#lv').addEventListener('input',()=>{$('#lvo').textContent=LV[$('#lv').value]});
+$('#what').addEventListener('input',()=>{$('#wc').textContent=$('#what').value.length+' / 400'});
+$('#q').addEventListener('input',()=>{shown=24;renderBoard()});
+$('#sort').addEventListener('change',renderBoard);
+$('#more').addEventListener('click',()=>{shown+=24;renderBoard()});
+
+function route(){
+  const ex=location.hash==='#exhibit';
+  $('#vboard').hidden=ex;$('#vexhibit').hidden=!ex;
+  $('#tb').setAttribute('aria-current',ex?'false':'page');$('#te').setAttribute('aria-current',ex?'page':'false');
+}
+window.addEventListener('hashchange',route);route();
+
+const no=n=>'No. '+String(n).padStart(4,'0');
+const day=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
+function ago(t){const ms=Date.now()-new Date(t).getTime();const m=Math.floor(ms/60000);if(!(m>=0))return'';if(m<1)return'방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';const d=Math.floor(h/24);return d<30?d+'일 전':day(t)}
+const clean=r=>({id:Number(r.id)||0,at:r.created_at,cat:CN[r.cat]?r.cat:'etc',what:String(r.what||''),place:String(r.place||''),wish:String(r.wish||''),nick:String(r.nick||''),level:Math.min(5,Math.max(1,Number(r.level)||3)),votes:Math.max(0,Number(r.votes)||0),ex:!!r.exhibited,theme:String(r.exhibit_theme||''),note:String(r.curator_note||''),exAt:r.exhibited_at});
+
+function renderStats(){
+  $('#tot').textContent=total.toLocaleString('ko-KR');
+  $('#tv').textContent=rows.reduce((a,b)=>a+b.votes,0).toLocaleString('ko-KR');
+  const counts=CATS.map(([k,n])=>[n,rows.filter(i=>i.cat===k).length]);
+  const mx=Math.max(1,...counts.map(c=>c[1]));
+  $('#bars').innerHTML=counts.map(([n,c])=>`<div class="bar"><span>${n}</span><i><em style="width:${c/mx*100}%"></em></i><s>${c}</s></div>`).join('');
+}
+function renderBoard(){
+  const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value;
+  const v=rows.filter(i=>(filter==='all'||i.cat===filter)&&(!q||(i.what+' '+i.place+' '+i.wish+' '+i.nick).toLowerCase().includes(q)));
+  v.sort(s==='vote'?(a,b)=>b.votes-a.votes||b.id-a.id:s==='heat'?(a,b)=>b.level-a.level||b.id-a.id:(a,b)=>b.id-a.id);
+  $('#more').hidden=v.length<=shown;
+  if(!v.length){$('#list').innerHTML=`<div class="empty">${rows.length?'조건에 맞는 불편이 없어요. 필터나 검색어를 바꿔보세요.':'아직 접수된 불편이 없어요. 첫 번째 번호표의 주인공이 되어 보세요.'}</div>`;return}
+  $('#list').innerHTML=v.slice(0,shown).map(i=>`<article class="item">
+    <div class="meta"><span class="no">${no(i.id)}</span><span class="tag">${esc(CN[i.cat])}</span><span class="heat">${'●'.repeat(i.level)}${'○'.repeat(5-i.level)} ${esc(LV[i.level])}</span>${i.ex?'<span class="onwall">· 전시 중</span>':''}</div>
+    <p class="what">${esc(i.what)}</p>${i.wish?`<p class="wish">바라는 점 · ${esc(i.wish)}</p>`:''}
+    <div class="foot"><span class="by">${esc(i.nick||'익명')}${i.place?' · '+esc(i.place):''} · ${esc(ago(i.at))}</span>
+    ${reported.has(i.id)?'<span>신고됨</span>':`<button class="rep" data-r="${i.id}" type="button">신고</button>`}
+    <button class="me2" type="button" data-v="${i.id}" aria-pressed="${voted.has(i.id)}">나도 불편해요 ${i.votes}</button></div></article>`).join('');
+}
+function renderExhibit(){
+  const ex=rows.filter(i=>i.ex).sort((a,b)=>new Date(b.exAt||0)-new Date(a.exAt||0));
+  if(!ex.length){$('#walls').innerHTML='<div class="empty">첫 전시를 준비하고 있어요. 공감을 많이 받은 불편이 먼저 걸릴지도 몰라요.</div>';return}
+  const groups=new Map();
+  for(const i of ex){const t=i.theme||'상설 전시';if(!groups.has(t))groups.set(t,[]);groups.get(t).push(i)}
+  $('#walls').innerHTML=[...groups].map(([t,items])=>`<section class="theme"><h3>${esc(t)}</h3><div class="walls">${items.map(i=>`<figure class="work" style="margin:0">
+    <blockquote>“${esc(i.what)}”</blockquote>
+    <figcaption class="cap"><b>작품 ${no(i.id)}</b><span class="cn">${esc(CN[i.cat])} · 불편 지수 ${i.level} · ${esc(day(i.at))} 접수 · 기증 ${esc(i.nick||'익명')} · 공감 ${i.votes}</span>${i.note?`<p>큐레이터의 말 — ${esc(i.note)}</p>`:''}</figcaption></figure>`).join('')}</div></section>`).join('');
+}
+function renderAll(){renderStats();renderBoard();renderExhibit()}
+
+async function load(){
+  if(demo){$('#note').textContent='미리보기 모드라 이 화면에만 쌓여요.';renderAll();return}
+  if(broken){$('#note').textContent='접수함을 불러오지 못했어요. 새로고침해 주세요.';$('#msg').textContent='지금은 접수할 수 없어요. 새로고침한 뒤 다시 시도해 주세요.';$('#go').disabled=true;renderAll();return}
+  const timer=setTimeout(()=>{$('#note').textContent='접수함 연결이 늦어지고 있어요. 잠시만 기다려 주세요.'},10000);
+  const {data,error,count}=await sb.from('complaints').select('id,created_at,cat,what,place,wish,nick,level,votes,exhibited,exhibit_theme,curator_note,exhibited_at',{count:'exact'}).order('id',{ascending:false}).limit(500);
+  clearTimeout(timer);
+  if(error){$('#note').textContent='접수함을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';renderAll();return}
+  rows=(data||[]).map(clean);total=count??rows.length;
+  $('#note').textContent=total>rows.length?`최근 ${rows.length}건 기준으로 보여드려요.`:'불편은 모일수록 힘이 세집니다.';
+  renderAll();
+}
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||broken)return;
+  const what=$('#what').value.trim();
+  if(what.length<2){$('#msg').textContent=ERR.too_short;$('#what').focus();return}
+  const p={p_cat:cat,p_what:what,p_place:$('#place').value.trim(),p_wish:$('#wish').value.trim(),p_nick:$('#nick').value.trim(),p_level:+$('#lv').value};
+  busy=true;$('#go').disabled=true;$('#msg').textContent='';
+  let id=null;
+  if(demo){id=++demoId;rows.unshift(clean({id,created_at:new Date().toISOString(),cat:p.p_cat,what:p.p_what,place:p.p_place,wish:p.p_wish,nick:p.p_nick,level:p.p_level}));total++;renderAll()}
+  else{const {data,error}=await sb.rpc('submit_complaint',p);if(error)$('#msg').textContent=errMsg(error);else{id=data;await load()}}
+  if(id){
+    const t=$('#ticket');t.classList.remove('on');void t.offsetWidth;
+    t.innerHTML=`<p>접수번호</p><div class="tno">${no(id)}</div><p>${esc(CN[p.p_cat])} · 불편 지수 ${p.p_level} (${esc(LV[p.p_level])})</p><p>${esc(REPLY[Math.floor(Math.random()*REPLY.length)])}</p>`;
+    t.classList.add('on');
+    ['#what','#place','#wish'].forEach(s=>$(s).value='');$('#wc').textContent='0 / 400';
+  }
+  busy=false;$('#go').disabled=false;
+});
+
+$('#list').addEventListener('click',async e=>{
+  const vb=e.target.closest('[data-v]'),rb=e.target.closest('[data-r]');
+  if(vb&&!busy){
+    const id=Number(vb.dataset.v),row=rows.find(r=>r.id===id);if(!row)return;
+    busy=true;
+    if(demo){const on=!voted.has(id);on?voted.add(id):voted.delete(id);row.votes+=on?1:-1}
+    else{const {data,error}=await sb.rpc('toggle_vote',{p_id:id,p_device:device});
+      if(error)$('#msg').textContent=errMsg(error);
+      else{voted.has(id)?voted.delete(id):voted.add(id);row.votes=Number(data)||0}}
+    store.set('bp-voted',[...voted]);busy=false;renderStats();renderBoard();
+  }
+  if(rb&&!busy){
+    if(rb.dataset.sure!=='1'){rb.dataset.sure='1';rb.textContent='부적절한 글로 신고할까요?';setTimeout(()=>{if(rb.isConnected){rb.dataset.sure='';rb.textContent='신고'}},4000);return}
+    const id=Number(rb.dataset.r);busy=true;
+    const r=demo?{}:await sb.rpc('report_complaint',{p_id:id,p_device:device});
+    busy=false;
+    if(r.error){$('#msg').textContent=errMsg(r.error);return}
+    reported.add(id);store.set('bp-reported',[...reported]);renderBoard();
+  }
+});
+
+load();
+setInterval(()=>{if(!demo&&!broken&&document.visibilityState==='visible'&&!busy)load()},60000);
+}
+</script>
+</body>
+</html>

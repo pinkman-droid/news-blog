@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운영자 창구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 창구 뒤편 사무실 — 담백하고 빠르게
+   IDEA: 접수 대장(ledger). 한 줄에 한 건, 도장 찍듯 처리
+   PICTURE: 처리 대장 목록 자체
+   COLOUR and TYPE: 공개 사이트와 같은 노랑·먹·빨강 / Black Han Sans 제목, Noto Sans KR
+   LAYOUT: 상단 로그인·필터, 아래 대장 목록, 맨 아래 금칙어 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#15120d);--ink:light-dark(#1b1712,#f5eee1);--mut:light-dark(#6b6253,#b3a892);--card:light-dark(#ffffff,#211d16);--line:light-dark(#e7dcc6,#3a3329);--y:light-dark(#ffcf33,#d9ab1c);--red:light-dark(#d4361f,#ff6b4f);--soft:light-dark(#fff3c4,#2b2516)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--y);color:#1b1712}
+h1{font:400 clamp(30px,4.5vw,44px)/1.05 "Black Han Sans",sans-serif;margin:0 0 6px}
+h2{font:400 24px/1.2 "Black Han Sans",sans-serif;margin:0 0 14px}
+.top p{margin:0}.top a{color:#1b1712}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:72px;resize:vertical}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.login{max-width:420px}
+.login .btn{margin-top:16px;width:100%}
+.msg{color:var(--red);font-size:14px;min-height:1.2em;margin:10px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.bar input{flex:1 1 220px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sum{font-size:14px;color:var(--mut);margin:0 0 14px}
+.rec{border-top:1.5px solid var(--line);padding:16px 0;display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px 16px}
+.rec:first-child{border-top:0}
+.nr{font:400 18px "Black Han Sans",sans-serif}
+.body p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m{font-size:13px;color:var(--mut)}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.st span{font-size:12px;border-radius:6px;padding:1px 8px;background:var(--soft)}
+.st .h{background:var(--red);color:#fff}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.exf{grid-column:2/-1;background:var(--soft);border-radius:12px;padding:14px;display:none}
+.exf.on{display:block}
+.exf .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.words button{font:inherit;font-size:14px;min-height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;cursor:pointer}
+.empty{color:var(--mut);padding:24px 0;text-align:center}
+@media(max-width:640px){.rec{grid-template-columns:minmax(0,1fr)}.acts{flex-direction:row;flex-wrap:wrap}.exf{grid-column:1}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>운영자 창구</h1>
+  <p>숨기고, 살리고, 전시관에 겁니다. <a href="index.html">← 접수창구로</a></p>
+</div></header>
+<main class="band"><div class="wrap">
+  <form class="panel login" id="login" hidden>
+    <h2>로그인</h2>
+    <label for="em">이메일</label><input type="email" id="em" autocomplete="username">
+    <label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password">
+    <button class="btn" type="submit" id="lb">들어가기</button>
+    <p class="msg" id="lmsg" role="status"></p>
+  </form>
+  <div id="app" hidden>
+    <div class="bar">
+      <input type="text" id="q" placeholder="내용·닉네임 검색" aria-label="검색">
+      <button class="btn ghost" type="button" id="out">로그아웃</button>
+    </div>
+    <div class="bar" id="fl" role="group" aria-label="필터"></div>
+    <p class="sum" id="sum"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="panel" id="list"></div>
+    <section class="panel" style="margin-top:24px">
+      <h2>금칙어</h2>
+      <p class="m">여기 넣은 단어가 들어간 글은 접수 단계에서 막혀요. 단어를 누르면 지워집니다.</p>
+      <div class="words" id="words"></div>
+      <form class="bar" id="wf"><input type="text" id="wi" maxlength="30" placeholder="추가할 단어" aria-label="추가할 금칙어"><button class="btn" type="submit">추가</button></form>
+    </section>
+  </div>
+  <p class="msg" id="cfgmsg"></p>
+</div></main>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.119.0.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CN={home:'주거',move:'교통',gov:'행정·민원',work:'직장',shop:'소비·서비스',digital:'앱·디지털',street:'동네·거리',etc:'기타'};
+const FL=[['all','전체'],['reported','신고 있음'],['hidden','숨김'],['exhibited','전시 중'],['top','공감 많은 순']];
+const cfg=window.SITE_CONFIG||{};
+let sb=null,rows=[],words=[],filter='all',busy=false;
+if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||!window.supabase){$('#cfgmsg').textContent='config.js에 Supabase 주소와 키를 먼저 넣어주세요.'}
+else{sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);start()}
+$('#fl').innerHTML=FL.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('');
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#fl .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').addEventListener('input',render);
+const no=n=>'No. '+String(n).padStart(4,'0');
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})};
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('#login').hidden=false;return}
+  const {data:adm}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(!adm){$('#login').hidden=false;$('#lmsg').textContent='로그인은 됐지만 관리자로 등록되지 않은 계정이에요. 안내서의 관리자 등록 단계를 확인해 주세요.';return}
+  $('#login').hidden=true;$('#app').hidden=false;load();loadWords();
+}
+$('#login').addEventListener('submit',async e=>{
+  e.preventDefault();$('#lb').disabled=true;$('#lmsg').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  $('#lb').disabled=false;$('#pw').value='';
+  if(error){$('#lmsg').textContent='이메일이나 비밀번호가 맞지 않아요.';return}
+  start();
+});
+$('#out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+
+async function load(){
+  const {data,error}=await sb.from('complaints').select('*').order('id',{ascending:false}).limit(1000);
+  if(error){$('#msg').textContent='목록을 불러오지 못했어요.';return}
+  rows=data||[];render();
+}
+function view(){
+  const q=$('#q').value.trim().toLowerCase();
+  let v=rows.filter(r=>!q||(String(r.what)+' '+(r.nick||'')+' '+(r.place||'')).toLowerCase().includes(q));
+  if(filter==='reported')v=v.filter(r=>r.reports>0).sort((a,b)=>b.reports-a.reports);
+  if(filter==='hidden')v=v.filter(r=>r.hidden);
+  if(filter==='exhibited')v=v.filter(r=>r.exhibited);
+  if(filter==='top')v=[...v].sort((a,b)=>b.votes-a.votes);
+  return v;
+}
+function render(){
+  const v=view();
+  $('#sum').textContent=`전체 ${rows.length}건 · 숨김 ${rows.filter(r=>r.hidden).length}건 · 신고 있음 ${rows.filter(r=>r.reports>0).length}건 · 전시 중 ${rows.filter(r=>r.exhibited).length}건`;
+  if(!v.length){$('#list').innerHTML='<div class="empty">해당하는 글이 없어요.</div>';return}
+  $('#list').innerHTML=v.map(r=>{const id=Number(r.id);return `<div class="rec">
+    <div class="nr">${no(id)}</div>
+    <div class="body"><p>${esc(r.what)}</p>${r.wish?`<p class="m">바라는 점 · ${esc(r.wish)}</p>`:''}
+      <div class="m">${esc(CN[r.cat]||'기타')} · 지수 ${Number(r.level)||0} · ${esc(r.nick||'익명')}${r.place?' · '+esc(r.place):''} · ${esc(when(r.created_at))}</div>
+      <div class="st"><span>공감 ${Number(r.votes)||0}</span>${r.reports?`<span>신고 ${Number(r.reports)}</span>`:''}${r.hidden?'<span class="h">숨김</span>':''}${r.exhibited?`<span>전시 중${r.exhibit_theme?' · '+esc(r.exhibit_theme):''}</span>`:''}</div></div>
+    <div class="acts">
+      <button class="btn ${r.exhibited?'ghost':''}" data-a="ex" data-id="${id}" type="button">${r.exhibited?'전시 수정':'전시하기'}</button>
+      <button class="btn ghost" data-a="hide" data-id="${id}" type="button">${r.hidden?'다시 공개':'숨기기'}</button>
+      <button class="btn ghost" data-a="del" data-id="${id}" type="button">삭제</button>
+    </div>
+    <form class="exf" data-form="${id}">
+      <label for="t${id}">전시 주제 <span class="m">(같은 주제끼리 한 벽에 걸려요. 비우면 상설 전시)</span></label>
+      <input type="text" id="t${id}" maxlength="40" value="${esc(r.exhibit_theme||'')}" list="themes">
+      <label for="n${id}">큐레이터의 말</label>
+      <textarea id="n${id}" maxlength="300">${esc(r.curator_note||'')}</textarea>
+      <div class="row"><button class="btn red" type="submit">벽에 걸기</button>${r.exhibited?`<button class="btn ghost" type="button" data-a="unex" data-id="${id}">전시 내리기</button>`:''}<button class="btn ghost" type="button" data-a="cancel" data-id="${id}">닫기</button></div>
+    </form></div>`}).join('')+`<datalist id="themes">${[...new Set(rows.map(r=>r.exhibit_theme).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
+}
+async function patch(id,fields){
+  if(busy)return;busy=true;$('#msg').textContent='';
+  const {error}=await sb.from('complaints').update(fields).eq('id',id);
+  busy=false;
+  if(error){$('#msg').textContent='저장하지 못했어요: '+error.message;return}
+  const r=rows.find(x=>Number(x.id)===id);if(r)Object.assign(r,fields);render();
+}
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=Number(b.dataset.id),r=rows.find(x=>Number(x.id)===id);if(!r)return;
+  const a=b.dataset.a,form=document.querySelector(`[data-form="${id}"]`);
+  if(a==='ex'){form.classList.toggle('on');if(form.classList.contains('on'))form.querySelector('input').focus()}
+  if(a==='cancel')form.classList.remove('on');
+  if(a==='hide')patch(id,{hidden:!r.hidden});
+  if(a==='unex')patch(id,{exhibited:false,exhibited_at:null});
+  if(a==='del'){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제? 되돌릴 수 없어요';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제'}},4000);return}
+    if(busy)return;busy=true;
+    const {error}=await sb.from('complaints').delete().eq('id',id);busy=false;
+    if(error){$('#msg').textContent='삭제하지 못했어요: '+error.message;return}
+    rows=rows.filter(x=>Number(x.id)!==id);render();
+  }
+});
+$('#list').addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const id=Number(f.dataset.form),r=rows.find(x=>Number(x.id)===id);
+  patch(id,{exhibited:true,hidden:false,exhibit_theme:f.querySelector('input').value.trim()||null,curator_note:f.querySelector('textarea').value.trim()||null,exhibited_at:r&&r.exhibited&&r.exhibited_at?r.exhibited_at:new Date().toISOString()});
+});
+
+async function loadWords(){
+  const {data}=await sb.from('banned_words').select('word').order('word');
+  words=(data||[]).map(w=>String(w.word));
+  $('#words').innerHTML=words.length?words.map(w=>`<button type="button" data-w="${esc(w)}" aria-label="${esc(w)} 삭제">${esc(w)} ✕</button>`).join(''):'<span class="m">아직 없어요.</span>';
+}
+$('#wf').addEventListener('submit',async e=>{
+  e.preventDefault();const w=$('#wi').value.trim();if(!w)return;
+  const {error}=await sb.from('banned_words').insert({word:w});
+  if(error&&!String(error.message).includes('duplicate')){$('#msg').textContent='금칙어를 추가하지 못했어요.';return}
+  $('#wi').value='';loadWords();
+});
+$('#words').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-w]');if(!b)return;
+  await sb.from('banned_words').delete().eq('word',b.dataset.w);loadWords();
+});
+}
+</script>
+</body>
+</html>
