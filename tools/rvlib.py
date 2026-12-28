@@ -13,7 +13,7 @@ import sys
 
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Black+Han+Sans&amp;display=swap">'
 TOOLS = pathlib.Path(__file__).resolve().parent
-URL = "https://pinkman-droid.github.io/news-blog/"
+URL = "https://pinkmanlab.com/"
 TAGLINE = "뉴스를 싣고 달리는 작은 이동식 편집국"
 KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "뉴스공장 노트"}
 SHORT = {"weekly": "주간", "cards": "카드", "notes": "노트"}

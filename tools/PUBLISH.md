@@ -1,6 +1,6 @@
 # 뉴스RV 운영 절차 (Claude용)
 
-블로그: https://pinkman-droid.github.io/news-blog/ (main 브랜치 루트가 곧 공개 사이트)
+블로그: https://pinkmanlab.com/ (main 브랜치 루트가 곧 공개 사이트)
 보관함(Claude Docs): https://claude.ai/artifact/M8UNLhBmub3gCzFUxLGsDN (slug a301d87d-eea9-4232-b1c4-c67eff25f87d, 본문 노드 87f4fc92-bb42)
 
 ## 원칙
