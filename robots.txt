@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /voice/admin.html
 
-Sitemap: https://pinkmanlab.com/archive/sitemap.xml
+Sitemap: https://pinkmanlab.com/sitemap.xml

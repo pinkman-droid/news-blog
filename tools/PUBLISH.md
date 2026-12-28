@@ -31,7 +31,7 @@
    - 정치 이슈는 입장이 다른 매체를 함께 확인해 양쪽을 나란히 쓰고, 해석에는 누구의 해석인지 밝힌다.
    - 의견을 받으면 spec 의 comment 에 넣고 다시 실행한다. 같은 주(월~일)의 주간 글이 이미 있으면 새로 만들지 않고 그 글을 갱신한다.
 2. 노트(평일): https://humblefactory.co.kr/category/transcript/ 에서 그날 전문 글을 찾아 WebFetch로 코너별 요약 → spec.json 작성 → `python3 -I tools/mknote.py spec.json` (형식은 tools/mknote.py 상단 참고). 전문이 없는 코너는 만들지 않고 안내문에 적는다. 여유가 되면 다른 언론이 같은 사안을 어떻게 봤는지 `note` 칸에 한 단락 붙인다(출처 확인한 것만).
-3. 노트·주간 글 스크립트는 news.html(뉴스RV 첫 화면)과 index.html(Pinkman Lab 대문, 틀은 tools/home_tpl.html)을 자동 갱신하고, 모든 글의 상단·공유 미리보기·이전/다음 링크를 맞춘다(그래서 다른 날짜 글도 함께 바뀐다. 모두 커밋한다). 병합 때 news.html, index.html 이나 이전/다음 링크가 충돌하면 한쪽을 고른 뒤 `python3 -I tools/rvlib.py index` 를 다시 실행한다. 스크린샷으로 모양을 확인한 뒤 `draft/…` 브랜치로 push. 노트의 spec.json 은 커밋하지 않는다.
+3. 노트·주간 글 스크립트는 news.html(뉴스RV 첫 화면)과 index.html(Pinkman Lab 대문, 틀은 tools/home_tpl.html)과 sitemap.xml 을 자동 갱신하고, 모든 글의 상단·공유 미리보기·이전/다음 링크를 맞춘다(그래서 다른 날짜 글도 함께 바뀐다. 모두 커밋한다). 병합 때 news.html, index.html 이나 이전/다음 링크가 충돌하면 한쪽을 고른 뒤 `python3 -I tools/rvlib.py index` 를 다시 실행한다. 스크린샷으로 모양을 확인한 뒤 `draft/…` 브랜치로 push. 노트의 spec.json 은 커밋하지 않는다.
 
 ## 게시 (확인이 끝나면 바로)
 1. `git checkout main && git pull && git merge --no-ff draft/…` (또는 필요한 파일만 체크아웃) → `git push origin main`.

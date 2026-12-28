@@ -189,6 +189,15 @@ def make_home(rows):
     for k, v in {'OG': og, 'FLASK': FLASK, 'VOICE': VOICE, 'ARCHIVE': ARCHIVE, 'COUNT': str(len(rows)), 'ROWS': li}.items():
         t = t.replace(f'@@{k}@@', v)
     pathlib.Path('index.html').write_text(t)
+    make_sitemap(rows)
+
+
+def make_sitemap(rows):
+    """검색엔진용 안내 지도(sitemap.xml). 글이 늘면 자동으로 함께 늘어난다."""
+    newest = rows[0]['date'] if rows else ''
+    pages = [('', newest), ('news.html', newest), ('voice/', ''), ('archive/', ''), ('archive/door/', '')] + [(r['href'], r['date']) for r in rows]
+    body = '\n'.join(f'  <url><loc>{URL}{path}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for path, d in pages)
+    pathlib.Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '\n</urlset>\n')
 
 
 if __name__ == '__main__':
