@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+@@OG@@<title>Pinkman Lab | 생각과 기록의 실험실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f8a5b'/%3E%3Cpath d='M13 7h6M14.5 7v7L8.5 24q-.8 2 1.5 2h12q2.3 0 1.5-2L17.5 14V7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/lab.css">
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="bar"><div class="w">
+<a class="brand" href="/"><span class="mark">@@FLASK@@</span>Pinkman Lab</a>
+<nav aria-label="주요 메뉴"><a href="news.html">뉴스RV</a><a href="@@VOICE@@">불편 접수</a><a href="@@ARCHIVE@@">회전문</a></nav>
+<button type="button" id="theme" aria-label="밝은 화면과 어두운 화면 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.5 12H21M5.6 5.600l1.1 1.100M17.3 17.300l1.1 1.100M18.4 5.600l-1.1 1.100M6.7 17.300l-1.1 1.1"/></svg></button>
+</div></header>
+<main class="w">
+<section class="hero">
+<div><h1>Pinkman <em>Lab</em></h1>
+<p class="tag">생각과 기록의 실험실</p>
+<p class="intro">뉴스를 읽고, 불편을 모으고, 회전문을 기록합니다. 아래에서 들어갈 방을 골라 주세요.</p></div>
+<div class="tile" aria-hidden="true">@@FLASK@@<b>Pinkman Lab</b><span>읽고, 모으고, 남기다</span></div>
+</section>
+<section aria-labelledby="rooms"><h2 id="rooms">실험실 방</h2>
+<div class="rooms">
+<a class="room news" href="news.html"><h3>제시핑크맨의 뉴스RV</h3><p>매일의 뉴스 카드와 방송 노트, 한 주를 묶은 주간 글.</p><span class="meta">글 @@COUNT@@편</span><span class="go">들어가기</span></a>
+<a class="room voice" href="@@VOICE@@"><h3>불편 접수창구</h3><p>사소해서 혼자 삼킨 불편을 번호표 뽑고 남기는 곳.</p><span class="meta">익명 가능</span><span class="go">들어가기</span></a>
+<a class="room arch" href="@@ARCHIVE@@"><h3>전관 회전문 아카이브</h3><p>퇴직 공직자의 재취업을 공시와 보도로 추적한 기록.</p><span class="meta">티스토리</span><span class="go">들어가기</span></a>
+</div></section>
+<section aria-labelledby="recent"><div class="lh"><h2 id="recent">뉴스RV 최근 글</h2>
+<div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
+<ul id="rows">
+@@ROWS@@
+</ul>
+<a class="all" href="news.html">뉴스RV 전체 보기</a></section>
+</main>
+<footer><div class="w"><span>© 2026 Pinkman Lab</span><span>뉴스RV의 글은 AI(Claude)의 도움으로 작성합니다.</span><a href="https://github.com/pinkman-droid">GitHub</a></div></footer>
+<script src="assets/lab.js"></script>
+</body>
+</html>

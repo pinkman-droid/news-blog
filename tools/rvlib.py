@@ -2,7 +2,7 @@
 
 사용법
   python3 -I tools/rvlib.py card  <캔버스.dc.html> <YYYY-MM-DD> "<제목>" ["<첫 화면용 짧은 요약>"]
-  python3 -I tools/rvlib.py index          # weekly/, cards/, notes/ 를 읽어 첫 화면을 다시 만들고, 모든 글의 상단·공유 정보·이전/다음 링크를 맞춘다(여러 번 실행해도 안전)
+  python3 -I tools/rvlib.py index          # weekly/, cards/, notes/ 를 읽어 뉴스RV 첫 화면(news.html)과 대문(index.html)을 다시 만들고, 모든 글의 상단·공유 정보·이전/다음 링크를 맞춘다(여러 번 실행해도 안전)
 노트는 notes/YYYY-MM-DD.html 을 직접 쓰되, page()와 meta('note', ...)를 쓰면 목록에 자동 반영된다.
 """
 import datetime
@@ -18,7 +18,7 @@ TAGLINE = "뉴스를 싣고 달리는 작은 이동식 편집국"
 KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "노트"}
 SHORT = {"weekly": "주간", "cards": "카드", "notes": "노트"}
 SITE = "제시핑크맨의 뉴스RV"
-NAV = '<nav class="top"><a href="../index.html">← ' + SITE + '</a></nav>\n'
+NAV = '<nav class="top"><a href="../news.html">← ' + SITE + '</a></nav>\n'
 AI_CARD = '<p class="notice">AI(Claude)가 공개 기사를 바탕으로 정리한 글입니다. 오류가 있을 수 있으니 중요한 내용은 출처 원문을 확인해 주세요. 투자 권유가 아닙니다.</p>'
 
 
@@ -101,7 +101,7 @@ def _sync(rows):
         t = re.sub(r'<!--rv:(og|pn)-->.*?<!--/rv:\1-->\n?', '', t, flags=re.S)
         t = re.sub(r'<title>.*?</title>', lambda _: f'<title>{title} | {SITE}</title>', t, count=1, flags=re.S)
         t = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', lambda _: FONT, t, count=1)
-        t = re.sub(r'<nav class="top">.*?</nav>', lambda _: f'<nav class="top"><a href="../index.html">{icon}{SITE}</a><span>{KIND[r["kind"]]}</span></nav>', t, count=1, flags=re.S)
+        t = re.sub(r'<nav class="top">.*?</nav>', lambda _: f'<nav class="top"><a href="../news.html">{icon}{SITE}</a><span>{KIND[r["kind"]]}</span></nav>', t, count=1, flags=re.S)
         t = t.replace('<h1>뉴스 카드 레터</h1>', f'<h1>{title}</h1>', 1)
         t = t.replace('</head>', _og(r['title'], r['sum'], r['href'], 'article') + '</head>', 1)
         links = ''
@@ -149,7 +149,7 @@ def make_index():
     rows = '\n'.join(
         f'<li data-k="{r["kind"]}"><a href="{r["href"]}"><time datetime="{r["date"]}">{_short(r["date"])}</time>'
         f'<span class="k {r["kind"]}">{SHORT[r["kind"]]}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in old)
-    hero = (f'<header class="hero">{(TOOLS / "hero.svg").read_text().strip()}<div class="w"><h1>{SITE}</h1><p>{TAGLINE}</p></div></header>\n'
+    hero = (f'<header class="hero">{(TOOLS / "hero.svg").read_text().strip()}<div class="w"><a class="lab" href="/">← Pinkman Lab</a><h1>{SITE}</h1><p>{TAGLINE}</p></div></header>\n'
             + (_ticker(top[0]) if top else ''))
     body = f'''<main>
 <div class="front">{_lead(top[0]) if top else ""}
@@ -161,8 +161,34 @@ def make_index():
 </main>
 <p class="notice">이 블로그의 글은 AI(Claude)의 도움으로 작성합니다. 방송 노트의 주장은 해당 출연자의 것입니다.</p>
 <script src="assets/home.js"></script>'''
-    out = page(SITE, '', body, _og(SITE, TAGLINE, '', 'website'), suffix=False)
-    pathlib.Path('index.html').write_text(out.replace('<body>\n', f'<body class="home">\n{hero}\n', 1))
+    out = page(SITE, '', body, _og(SITE, TAGLINE, 'news.html', 'website'), suffix=False)
+    pathlib.Path('news.html').write_text(out.replace('<body>\n', f'<body class="home">\n{hero}\n', 1))
+
+    make_home(sorted(weekly + cards + notes, key=lambda r: (r['date'], r['kind'] != 'notes'), reverse=True))
+
+
+# 대문의 방 주소. 불편 접수창구는 저장소를 옮긴 뒤 voice., 회전문은 archive. 주소로 바꾼다.
+VOICE = "https://jessepinkmanwhite.github.io/Bulpyeon/"
+ARCHIVE = "https://revolving-door-kr.tistory.com/"
+LAB, LAB_TAG = "Pinkman Lab", "뉴스를 읽고, 불편을 모으고, 회전문을 기록하는 실험실"
+FLASK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 5h7M14 5v8.500L7.600 24.500Q6.500 27 9.200 27h13.600q2.700 0 1.600-2.500L18 13.500V5M10.800 20h10.400"/></svg>'
+
+
+def make_home(rows):
+    """대문(index.html): tools/home_tpl.html 틀에 최근 글을 채운다. 종류마다 최신 5개까지."""
+    seen, picked = {}, []
+    for r in rows:
+        seen[r['kind']] = seen.get(r['kind'], 0) + 1
+        if seen[r['kind']] <= 5:
+            picked.append(r)
+    li = '\n'.join(
+        f'<li data-k="{r["kind"]}"><a href="{r["href"]}"><time datetime="{r["date"]}">{_short(r["date"])}</time>'
+        f'<span class="k">{SHORT[r["kind"]]}</span><strong>{html.escape(r["title"])}</strong></a></li>' for r in picked)
+    og = re.sub(r'<meta property="og:image.*?630">', '', _og(LAB, LAB_TAG, '', 'website')).replace(f'site_name" content="{SITE}"', f'site_name" content="{LAB}"').replace('summary_large_image', 'summary')
+    t = (TOOLS / 'home_tpl.html').read_text()
+    for k, v in {'OG': og, 'FLASK': FLASK, 'VOICE': VOICE, 'ARCHIVE': ARCHIVE, 'COUNT': str(len(rows)), 'ROWS': li}.items():
+        t = t.replace(f'@@{k}@@', v)
+    pathlib.Path('index.html').write_text(t)
 
 
 if __name__ == '__main__':
