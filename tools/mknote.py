@@ -1,4 +1,4 @@
-"""뉴스공장 노트 생성기. 저장소 루트에서:  python3 -I tools/mknote.py spec.json
+"""노트 생성기. 저장소 루트에서:  python3 -I tools/mknote.py spec.json
 spec.json 형식:
 {"date":"2026-12-08","weekday":"TUE","title":"목록·H1 제목","footer_note":"(선택) 상단 안내문에 덧붙일 말",
  "corners":[{"name":"퍼니포","tag":"정치·사법","cls":"pol","headline":"소제목","cast":"출연: ...",
@@ -37,7 +37,7 @@ def build(spec):
             f'<ul class="sum">\n{lis}\n</ul>{blk}\n<div class="src">{src}</div>\n</div></article>'
         )
     d = date.replace("-", ".")
-    head = f'<header><div class="date">{d} {spec["weekday"]} · 뉴스공장 노트</div><h1>{e(spec["title"])}</h1></header>'
+    head = f'<header><div class="date">{d} {spec["weekday"]} · 노트</div><h1>{e(spec["title"])}</h1></header>'
     notice = (
         '<p class="notice">유튜브 시사방송 「김어준의 겸손은힘들다 뉴스공장」 '
         f'{int(date[5:7])}월 {int(date[8:10])}일 방송의 코너별 요약입니다. 아래 내용은 <b>진행자와 출연자의 주장</b>이며 '
@@ -48,7 +48,7 @@ def build(spec):
     )
     body = NAV + head + "\n" + notice + "\n" + "\n".join(corners)
     out = pathlib.Path("notes") / f"{date}.html"
-    out.write_text(page(f'뉴스공장 노트 · {d}', "../", body, meta("note", date, spec["title"])))
+    out.write_text(page(f'노트 · {d}', "../", body, meta("note", date, spec["title"])))
     return out
 
 

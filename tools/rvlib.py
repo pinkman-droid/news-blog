@@ -3,7 +3,7 @@
 사용법
   python3 -I tools/rvlib.py card  <캔버스.dc.html> <YYYY-MM-DD> "<제목>" ["<첫 화면용 짧은 요약>"]
   python3 -I tools/rvlib.py index          # weekly/, cards/, notes/ 를 읽어 첫 화면을 다시 만들고, 모든 글의 상단·공유 정보·이전/다음 링크를 맞춘다(여러 번 실행해도 안전)
-뉴스공장 노트는 notes/YYYY-MM-DD.html 을 직접 쓰되, page()와 meta('note', ...)를 쓰면 목록에 자동 반영된다.
+노트는 notes/YYYY-MM-DD.html 을 직접 쓰되, page()와 meta('note', ...)를 쓰면 목록에 자동 반영된다.
 """
 import datetime
 import html
@@ -15,7 +15,7 @@ FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IB
 TOOLS = pathlib.Path(__file__).resolve().parent
 URL = "https://pinkmanlab.com/"
 TAGLINE = "뉴스를 싣고 달리는 작은 이동식 편집국"
-KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "뉴스공장 노트"}
+KIND = {"weekly": "이번 주 뉴스RV", "cards": "뉴스 카드", "notes": "노트"}
 SHORT = {"weekly": "주간", "cards": "카드", "notes": "노트"}
 SITE = "제시핑크맨의 뉴스RV"
 NAV = '<nav class="top"><a href="../index.html">← ' + SITE + '</a></nav>\n'
@@ -143,7 +143,7 @@ def make_index():
     note = ''.join(f'<a class="nt weekly" href="{w["href"]}"><small>이번 주 뉴스RV, {_short(w["date"])}</small><h2>{html.escape(w["title"])}</h2></a>' for w in side)
     if notes:
         n = notes[0]
-        note += (f'<a class="nt" href="{n["href"]}"><small>뉴스공장 노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
+        note += (f'<a class="nt" href="{n["href"]}"><small>노트, {_short(n["date"])}</small><h2>{html.escape(n["title"])}</h2><ul>'
                 + ''.join(f'<li>{html.escape(h)}</li>' for h in n['heads'][:4]) + '</ul></a>')
     old = sorted([r for r in weekly + cards + notes[1:] if r not in top + side], key=lambda r: (r['date'], r['kind'] != 'notes'), reverse=True)
     rows = '\n'.join(
@@ -154,7 +154,7 @@ def make_index():
     body = f'''<main>
 <div class="front">{_lead(top[0]) if top else ""}
 <aside>{note}</aside></div>
-<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">뉴스공장 노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
+<section class="list"><div class="lh"><h2>지난 글</h2><div class="tabs" role="group" aria-label="글 종류" hidden><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="weekly" aria-pressed="false">주간</button><button type="button" data-f="notes" aria-pressed="false">노트</button><button type="button" data-f="cards" aria-pressed="false">카드</button></div></div>
 <ul id="rows">
 {rows}
 </ul><button type="button" id="more" hidden>더 보기</button></section>
