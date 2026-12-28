@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>전관 회전문 3D — 전관 회전문 아카이브</title>
+<meta name="description" content="퇴직 → 취업제한 → 취업승인 → 출근. 4칸 회전문을 밀어 2026 하반기 전관 취업심사 '제한 후 승인' 실제 사례 3건을 돌려 보는 인터랙티브 3D 체험.">
+<link rel="canonical" href="https://pinkmanlab.com/archive/door/">
+<style>
+/* 전관 회전문 3D — 정부청사 로비의 밤.
+   후보 셋: 1) 정부청사 로비의 회전문 — 짙은 청록 대리석 바닥, 놋쇠 프레임, 서늘한 유리, 위에서 떨어지는 빛.
+             2) 신문 1면 활판 인쇄 — 신문지 회백, 검은 잉크, 붉은 스탬프.
+             3) 공시 대장의 금속 제본 — 회색 금속, 형광등.
+   고른 것: 1) 로비의 회전문. 바탕은 밤의 청록(#07110F→#12261F), 유리·놋쇠만 빛나고
+   문구는 유리 위에 떠오른 한지색(#F4EFE1)과 놋쇠빛(#F6E3AE). 화면 한가운데 4개의 유리 날개가
+   중심 기둥에서 90도씩 뻗은 실제 회전문 구조이고, 좌우로 밀면 관성으로 돌다가 가장 가까운 칸에 선다. */
+:root {
+  color-scheme: dark;
+  --ground: #07110F;
+  --ground-2: #10231F;
+  --card: #0F211D;
+  --fill: rgba(255, 255, 255, .065);
+  --text: #F4EFE1;
+  --quiet: #A9BCB4;
+  --faint: #859890;
+  --brass: #D9B86C;
+  --brass-hi: #F6E3AE;
+  --brass-lo: #8C6B2E;
+  --amber: #F0B24A;
+  --line: rgba(246, 227, 174, .18);
+  --ring: rgba(246, 227, 174, .6);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(130% 70% at 50% -8%, #1E3D36 0%, #102420 36%, #07110F 74%) no-repeat,
+    var(--ground);
+  color: var(--text);
+  font-family: "Pretendard", "Noto Sans CJK KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+:where(button, a):focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.wrap { width: 100%; max-width: 600px; margin: 0 auto; padding-bottom: calc(26px + env(safe-area-inset-bottom)); min-width: 0; }
+.pad { padding-inline: 16px; }
+
+/* ── 머리: 제목 · 자동 시연 · 사례 칩 ───────────────────────── */
+.head { padding-top: max(12px, env(safe-area-inset-top)); }
+.head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.title {
+  margin: 0; display: flex; align-items: baseline; gap: 7px;
+  font-family: "Black Han Sans", "Pretendard", "Noto Sans CJK KR", sans-serif;
+  font-weight: 400; font-size: 27px; line-height: 1.12; letter-spacing: -.01em;
+  color: #F6F0E0; text-wrap: balance;
+}
+.title-3d {
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  color: #1A1305; background: linear-gradient(180deg, #F6E3AE, #D2AB5C);
+  padding: 3px 6px 2px; border-radius: 6px; transform: translateY(-3px);
+}
+.sub { margin: 4px 0 0; font-size: 12px; color: var(--quiet); }
+
+.auto-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--text);
+  font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
+}
+.auto-btn:active { transform: scale(.97); }
+.auto-btn svg { width: 12px; height: 12px; fill: currentColor; flex: none; }
+.auto-btn[aria-pressed="false"] .ico-pause { display: none; }
+.auto-btn[aria-pressed="true"] .ico-play { display: none; }
+.auto-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #F2D996, #CFA253); color: #1A1305; box-shadow: none;
+}
+
+.chips { display: flex; gap: 6px; margin-top: 10px; }
+.chip {
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0 5px;
+  border: 0; border-radius: 999px; background: var(--fill); color: var(--quiet);
+  font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
+.chip:active { transform: scale(.97); }
+.chip.is-on { background: linear-gradient(180deg, #F4DFA2, #CFA253); color: #1A1305; }
+
+/* ── 회전 수 ─────────────────────────────────────────────── */
+.bar { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; row-gap: 2px; gap: 10px; padding-top: 10px; }
+.turn { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.turn b {
+  display: inline-block; margin: 0 1px; transform-origin: 50% 60%;
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 18px; font-weight: 700; line-height: 1; color: var(--brass-hi);
+}
+.turn b.bump { animation: bump .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.4); } 100% { transform: scale(1); } }
+.bar-hint { margin: 0; font-size: 11px; color: var(--faint); white-space: nowrap; }
+
+/* ── 3D 무대 ─────────────────────────────────────────────── */
+.door-area {
+  --r: clamp(118px, 38.5vw, 158px);
+  --h: clamp(204px, 54vw, 248px);
+  --scene-h: clamp(284px, 73vw, 360px);
+  --rd: calc(var(--r) + 18px);
+  --segw: calc(var(--rd) * 0.536);
+  width: 100%;
+}
+.scene {
+  position: relative; width: 100%; height: var(--scene-h);
+  perspective: 1050px; perspective-origin: 50% 36%;
+  overflow: hidden; touch-action: pan-y; cursor: grab;
+  user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(56% 48% at 50% 42%, rgba(196, 240, 226, .15), rgba(196, 240, 226, .04) 46%, transparent 72%),
+    radial-gradient(90% 62% at 50% 100%, rgba(3, 9, 8, .66), transparent 72%);
+}
+.scene.grabbing { cursor: grabbing; }
+
+/* 유리 드럼(원통형 외벽) — 바깥을 향한 조각만 보인다 */
+.drum { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.seg {
+  position: absolute; left: 50%; top: 48%;
+  width: var(--segw); height: var(--h);
+  margin-left: calc(var(--segw) * -0.5); margin-top: calc(var(--h) * -0.5);
+  transform-origin: 50% 50%;
+  transform: rotateY(calc(var(--i) * 30deg)) translateZ(var(--rd));
+  background: linear-gradient(180deg, rgba(206, 242, 230, .12), rgba(206, 242, 230, .035) 16%, rgba(206, 242, 230, .012) 72%, rgba(206, 242, 230, .09));
+  border-left: 1px solid rgba(214, 247, 236, .12);
+  border-radius: 2px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+
+/* 문 — 중심축에서 90도씩 뻗은 4개 날개 */
+.door {
+  position: absolute; left: 50%; top: 48%; width: 0; height: 0;
+  transform-style: preserve-3d; will-change: transform;
+}
+.wing {
+  position: absolute; left: 0; top: calc(var(--h) * -0.5);
+  width: var(--r); height: var(--h);
+  transform-origin: 0 50%; transform-style: preserve-3d;
+  transform: rotateY(calc(var(--k) * -90deg));
+}
+.face {
+  position: absolute; inset: 0; overflow: hidden;
+  border-radius: 7px;
+  background:
+    linear-gradient(158deg, rgba(150, 215, 196, .17) 0%, rgba(52, 104, 90, .19) 36%, rgba(8, 24, 20, .40) 74%, rgba(4, 14, 11, .54) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .30), 0 10px 22px rgba(0, 0, 0, .35);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+.face::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(116deg, transparent 0 14%, rgba(235, 255, 248, .14) 14% 21%, transparent 21% 27%, rgba(235, 255, 248, .06) 27% 33%, transparent 33% 100%),
+    radial-gradient(90% 60% at 78% 0%, rgba(196, 244, 230, .16), transparent 60%);
+}
+.face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 4px;
+  background: linear-gradient(135deg, #F4E2AE 0%, #8C6A2C 24%, #ECD18C 48%, #7D5D25 72%, #D7B364 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none; z-index: 3;
+}
+.face.front {
+  display: flex; flex-direction: column;
+  padding: 15px 17px 22px 12px;
+}
+.w-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.w-idx { font-size: 10.5px; font-weight: 800; color: var(--brass); letter-spacing: .02em; }
+.w-date {
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 10px; font-weight: 600; color: var(--quiet); white-space: nowrap;
+}
+.w-word {
+  margin-top: auto; display: block;
+  font-family: "Black Han Sans", "Pretendard", "Noto Sans CJK KR", sans-serif;
+  font-weight: 400; font-size: 27px; line-height: 1.04; letter-spacing: -.02em;
+  color: #F4EFE1; text-shadow: 0 2px 12px rgba(0, 0, 0, .55);
+  transition: color .2s ease-out;
+}
+.w-meta {
+  margin-top: 7px; display: block; white-space: pre-line;
+  font-size: 11px; font-weight: 600; line-height: 1.42;
+  color: rgba(244, 239, 225, .86); letter-spacing: -.01em;
+}
+.w-dots { margin-top: 11px; display: flex; align-items: center; gap: 4px; }
+.w-dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(244, 239, 225, .26); }
+.w-dots i.on { width: 13px; border-radius: 3px; background: var(--brass-hi); }
+.kick {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 14px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(246, 227, 174, .62), rgba(140, 107, 46, .72) 42%, rgba(52, 38, 13, .88));
+  border-top: 1px solid rgba(246, 227, 174, .45);
+}
+.handle {
+  position: absolute; right: 7px; top: 50%; width: 5px; height: 56px; margin-top: -28px;
+  border-radius: 3px; pointer-events: none;
+  background: linear-gradient(90deg, #5F4619, #F6E3AE 38%, #B28C43 64%, #4B3610);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 2px 4px 8px rgba(0, 0, 0, .45);
+}
+.w-etch {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; user-select: none;
+  color: rgba(214, 244, 232, .17);
+}
+.w-etch svg { width: 84px; height: 84px; display: block; }
+.wing.is-front .face.front {
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, .35), 0 0 26px 2px rgba(240, 178, 74, .30), 0 14px 26px rgba(0, 0, 0, .4);
+}
+.wing.is-front .face.front .w-word {
+  color: #FFF0C4; text-shadow: 0 0 22px rgba(240, 178, 74, .38), 0 2px 10px rgba(0, 0, 0, .6);
+}
+
+/* 중심 놋쇠 기둥(다각 원기둥) */
+.column {
+  position: absolute; left: 0; top: calc(var(--h) * -0.5 - 6px); width: 0; height: 0;
+  transform-style: preserve-3d; pointer-events: none;
+}
+.col-plane {
+  position: absolute; left: -3px; top: 0; width: 6px; height: calc(var(--h) + 12px);
+  transform-origin: 50% 50%;
+  transform: rotateY(calc(var(--i) * 45deg)) translateZ(7px);
+  background: linear-gradient(90deg, #4D3813, #F3DCA0 32%, #BD984C 58%, #654A1C 82%, #3A290C);
+  border-radius: 2px;
+}
+
+/* 천장 캐노피와 바닥 원판 */
+.canopy, .floor {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: calc(var(--r) * 2 + 52px); pointer-events: none; z-index: 5;
+  border: 3.5px solid transparent; border-radius: 50%;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+}
+.canopy {
+  top: calc(48% - var(--h) * 0.5 - 28px); height: 38px;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, #3A5C52 0%, #162C26 46%, #0B1815 86%),
+    linear-gradient(90deg, #6A4F20, #F2DDA0 25%, #B38F43 50%, #7B5B25 78%, #E3C77D);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, .55), 0 2px 0 rgba(0, 0, 0, .5);
+}
+.canopy::after {
+  content: ""; position: absolute; inset: 6px 18px; border-radius: 50%;
+  border: 1px solid rgba(242, 221, 160, .28);
+  box-shadow: inset 0 -8px 14px rgba(255, 236, 190, .09);
+}
+.floor {
+  top: calc(48% + var(--h) * 0.5 - 10px); height: 50px;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, #2E5047 0%, #18302B 42%, #0A1613 82%),
+    linear-gradient(90deg, #6A4F20, #F2DDA0 25%, #B38F43 50%, #7B5B25 78%, #E3C77D);
+  box-shadow: 0 20px 34px rgba(0, 0, 0, .55), inset 0 6px 16px rgba(0, 0, 0, .45);
+}
+.floor::before {
+  content: ""; position: absolute; inset: 8px 22px; border-radius: 50%;
+  border: 1px solid rgba(242, 221, 160, .30);
+}
+.floor::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(104deg, transparent 26%, rgba(214, 255, 238, .14) 40%, transparent 52%);
+}
+
+.rev-toast {
+  position: absolute; left: 50%; bottom: 9px; z-index: 8;
+  transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+  padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(180deg, #F6E3AE, #D2AB5C); color: #1A1305;
+  font-size: 12px; font-weight: 800; letter-spacing: -.01em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  transition: opacity .22s ease-out, transform .22s ease-out;
+}
+.rev-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 밀기 버튼 · 4단계 ──────────────────────────────────────── */
+.controls { display: flex; gap: 10px; padding-top: 8px; }
+.push {
+  flex: 1 1 0; min-width: 0; height: 50px; border: 0; border-radius: 999px;
+  font-size: 15.5px; font-weight: 800; letter-spacing: .01em; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .12s ease-out, box-shadow .15s ease-out, background-color .15s ease-out;
+}
+.push:active { transform: scale(.97); }
+.push-l { background: var(--fill); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.push-r {
+  background: linear-gradient(180deg, #F6E3AE 0%, #D2A857 55%, #B78D3C 100%); color: #1A1305;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-top: 6px; }
+.step-btn {
+  min-width: 0; height: 48px; padding: 0 2px; border: 0; border-radius: 12px;
+  background: var(--fill); color: var(--quiet); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  transition: transform .12s ease-out, background-color .15s ease-out, box-shadow .15s ease-out, color .15s ease-out;
+}
+.step-btn:active { transform: scale(.97); }
+.sb-name { font-size: 12px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.sb-date {
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 10px; font-weight: 500; color: var(--faint); white-space: nowrap;
+}
+.step-btn.is-on { background: rgba(240, 178, 74, .16); box-shadow: inset 0 0 0 1px rgba(246, 227, 174, .5); color: var(--brass-hi); }
+.step-btn.is-on .sb-date { color: var(--brass); }
+
+/* ── 풀이 카드 ───────────────────────────────────────────── */
+.readout { padding-top: 10px; }
+.ro-card {
+  border-radius: 20px; padding: 13px 16px 13px;
+  background: linear-gradient(180deg, rgba(24, 52, 45, .92), rgba(12, 29, 25, .94));
+  box-shadow: inset 0 0 0 1px var(--line), 0 20px 40px rgba(0, 0, 0, .35);
+}
+.readout.swap .ro-main,
+.readout.swap .ro-top { animation: swapIn .34s ease-out; }
+@keyframes swapIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ro-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ro-badge {
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; line-height: 1;
+  color: #1A1305; background: linear-gradient(180deg, #F2D996, #CFA253);
+  padding: 4px 7px; border-radius: 6px; white-space: nowrap;
+}
+.ro-case-title { margin: 0; flex: 1 1 130px; min-width: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.32; text-wrap: balance; }
+.ro-dur { flex: none; font-size: 11.5px; font-weight: 700; color: var(--brass); background: rgba(216, 184, 108, .13); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.ro-main { margin-top: 10px; }
+.ro-head { display: flex; align-items: center; gap: 8px; }
+.ro-step { flex: none; font-size: 11px; font-weight: 800; line-height: 1; color: var(--brass); background: rgba(216, 184, 108, .14); border-radius: 6px; padding: 4px 6px; }
+.ro-title {
+  margin: 0; font-family: "Black Han Sans", "Pretendard", "Noto Sans CJK KR", sans-serif;
+  font-weight: 400; font-size: 26px; line-height: 1.1; letter-spacing: -.01em; color: #FFF3D0;
+}
+.ro-date {
+  margin-left: auto; white-space: nowrap;
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace;
+  font-size: 11.5px; font-weight: 600; color: var(--quiet);
+}
+.ro-def { margin: 8px 0 0; font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: var(--brass-hi); }
+.ro-desc { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.ro-src { margin-top: 12px; }
+.ro-src-line { margin: 0; font-size: 11.5px; color: var(--quiet); line-height: 1.5; }
+.ro-links { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; font-weight: 600; }
+.ro-links a { color: var(--brass-hi); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(246, 227, 174, .45); }
+.ro-links a::after { content: " ↗"; font-size: 10px; text-decoration: none; display: inline-block; }
+.ro-note { margin: 6px 0 0; font-size: 11.5px; color: var(--faint); }
+.footnote { margin: 10px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ── 상단 뒤로가기 바 (아카이브 본진 연결) ───────────────────── */
+.backbar { padding-top: max(10px, env(safe-area-inset-top)); }
+.backbar a {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px 7px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(246, 227, 174, .06);
+  color: var(--brass-hi); font-size: 12.5px; font-weight: 700;
+  text-decoration: none; line-height: 1.2;
+}
+.backbar a:hover { background: rgba(246, 227, 174, .14); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="door-mark" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="50" cy="50" r="4.5" fill="currentColor"/>
+    <path d="M50 50 L78 22 M50 50 L78 78 M50 50 L22 78 M50 50 L22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M17 45 A34 34 0 0 1 45 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M83 55 A34 34 0 0 1 55 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div class="wrap">
+
+  <nav class="backbar pad" aria-label="아카이브 본진으로 돌아가기">
+    <a href="https://pinkmanlab.com/archive/">← 아카이브 본진으로 돌아가기</a>
+  </nav>
+
+  <header class="head pad">
+    <div class="head-row">
+      <div>
+        <h1 class="title">전관 회전문 <span class="title-3d">3D</span></h1>
+        <p class="sub">한 칸씩 밀면 4단계가 돌아간다</p>
+      </div>
+      <button class="auto-btn" id="autoBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="ico-play" d="M4.6 3.1v9.8L12.6 8z"/>
+          <g class="ico-pause"><rect x="3.8" y="3.1" width="3.1" height="9.8" rx=".8"/><rect x="9.1" y="3.1" width="3.1" height="9.8" rx=".8"/></g>
+        </svg>
+        <span id="autoLabel">자동 시연</span>
+      </button>
+    </div>
+    <div class="chips" role="group" aria-label="사례 선택">
+      <button class="chip is-on" type="button" data-case="0" aria-pressed="true">사례 1 · 금감원</button>
+      <button class="chip" type="button" data-case="1" aria-pressed="false">사례 2 · 산자부</button>
+      <button class="chip" type="button" data-case="2" aria-pressed="false">사례 3 · 복지부</button>
+    </div>
+  </header>
+
+  <div class="bar pad">
+    <p class="turn">당신이 돌린 회전문: <b id="turnNum">0</b>바퀴</p>
+    <p class="bar-hint">끌어서 회전 · 한 바퀴 = 다음 사례</p>
+  </div>
+
+  <section class="door-area" aria-label="인터랙티브 3D 회전문">
+    <div class="scene" id="scene">
+      <div class="drum" aria-hidden="true">
+        <i class="seg" style="--i:0"></i><i class="seg" style="--i:1"></i><i class="seg" style="--i:2"></i>
+        <i class="seg" style="--i:3"></i><i class="seg" style="--i:4"></i><i class="seg" style="--i:5"></i>
+        <i class="seg" style="--i:6"></i><i class="seg" style="--i:7"></i><i class="seg" style="--i:8"></i>
+        <i class="seg" style="--i:9"></i><i class="seg" style="--i:10"></i><i class="seg" style="--i:11"></i>
+      </div>
+
+      <div class="door" id="door">
+        <div class="wing" style="--k:0">
+          <div class="face front">
+            <div class="w-top"><span class="w-idx">1칸</span><span class="w-date">출발</span></div>
+            <strong class="w-word">퇴직</strong>
+            <span class="w-meta">금감원 2급</span>
+            <span class="w-dots"><i class="on"></i><i></i><i></i><i></i></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+          <div class="face back">
+            <span class="w-etch"><svg aria-hidden="true"><use href="#door-mark"/></svg></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+        </div>
+        <div class="wing" style="--k:1">
+          <div class="face front">
+            <div class="w-top"><span class="w-idx">2칸</span><span class="w-date">2026-08</span></div>
+            <strong class="w-word">취업제한</strong>
+            <span class="w-meta">업무관련성 인정
+1차 심사</span>
+            <span class="w-dots"><i></i><i class="on"></i><i></i><i></i></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+          <div class="face back">
+            <span class="w-etch"><svg aria-hidden="true"><use href="#door-mark"/></svg></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+        </div>
+        <div class="wing" style="--k:2">
+          <div class="face front">
+            <div class="w-top"><span class="w-idx">3칸</span><span class="w-date">2026-09</span></div>
+            <strong class="w-word">취업승인</strong>
+            <span class="w-meta">'특별한 사유' 인정
+별개 트랙</span>
+            <span class="w-dots"><i></i><i></i><i class="on"></i><i></i></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+          <div class="face back">
+            <span class="w-etch"><svg aria-hidden="true"><use href="#door-mark"/></svg></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+        </div>
+        <div class="wing" style="--k:3">
+          <div class="face front">
+            <div class="w-top"><span class="w-idx">4칸</span><span class="w-date">1개월</span></div>
+            <strong class="w-word">출근</strong>
+            <span class="w-meta">자산운용사
+실제 재취업 완료</span>
+            <span class="w-dots"><i></i><i></i><i></i><i class="on"></i></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+          <div class="face back">
+            <span class="w-etch"><svg aria-hidden="true"><use href="#door-mark"/></svg></span>
+            <span class="kick"></span><span class="handle"></span>
+          </div>
+        </div>
+
+        <div class="column" aria-hidden="true">
+          <span class="col-plane" style="--i:0"></span><span class="col-plane" style="--i:1"></span>
+          <span class="col-plane" style="--i:2"></span><span class="col-plane" style="--i:3"></span>
+          <span class="col-plane" style="--i:4"></span><span class="col-plane" style="--i:5"></span>
+          <span class="col-plane" style="--i:6"></span><span class="col-plane" style="--i:7"></span>
+        </div>
+      </div>
+
+      <div class="canopy" aria-hidden="true"></div>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="rev-toast" id="revToast" aria-hidden="true"></div>
+    </div>
+    <p class="sr-only">유리와 놋쇠 프레임으로 된 4칸 회전문입니다. 좌우로 드래그하거나 아래 ‘밀기’ 버튼으로 돌리면 퇴직, 취업제한, 취업승인, 출근 순서로 한 칸씩 넘어가고, 한 바퀴(360도)마다 다음 사례로 바뀝니다.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </section>
+
+  <div class="controls pad">
+    <button class="push push-l" id="pushLeft" type="button" aria-label="◀ 밀기 — 이전 칸으로">◀ 밀기</button>
+    <button class="push push-r" id="pushRight" type="button" aria-label="밀기 ▶ — 다음 칸으로">밀기 ▶</button>
+  </div>
+
+  <div class="steps pad" role="group" aria-label="4단계 — 눌러서 그 칸으로 이동">
+    <button class="step-btn is-on" type="button" data-step="0" aria-current="step"><span class="sb-name">퇴직</span><span class="sb-date">출발</span></button>
+    <button class="step-btn" type="button" data-step="1"><span class="sb-name">취업제한</span><span class="sb-date">2026-08</span></button>
+    <button class="step-btn" type="button" data-step="2"><span class="sb-name">취업승인</span><span class="sb-date">2026-09</span></button>
+    <button class="step-btn" type="button" data-step="3"><span class="sb-name">출근</span><span class="sb-date">1개월</span></button>
+  </div>
+
+  <article class="readout pad" id="readout">
+    <div class="ro-card">
+      <div class="ro-top">
+        <span class="ro-badge" id="roBadge">사례 1</span>
+        <h2 class="ro-case-title" id="roCaseTitle">금감원 2급 → 자산운용사</h2>
+        <span class="ro-dur" id="roDur">1개월</span>
+      </div>
+      <div class="ro-main">
+        <div class="ro-head">
+          <span class="ro-step" id="roStep">1칸</span>
+          <h3 class="ro-title" id="roTitle">퇴직</h3>
+          <span class="ro-date" id="roDate">출발</span>
+        </div>
+        <p class="ro-def" id="roDef">출발점 — 퇴직 전 소속 기관·직급</p>
+        <p class="ro-desc" id="roDesc">금감원 2급으로 퇴직.</p>
+      </div>
+      <div class="ro-src">
+        <p class="ro-src-line">출처 · <span id="roSrcText">인사혁신처 2026년 8·9월 퇴직공직자 취업심사 결과</span></p>
+        <p class="ro-links" id="roLinks"></p>
+        <p class="ro-note">비실명 · 공직자윤리위원회 공시 원문 기반</p>
+      </div>
+    </div>
+  </article>
+
+  <p class="footnote pad">‘취업제한’은 업무관련성 심사, ‘취업승인’은 ‘특별한 사유’ 심사로 요청 사유가 다른 별개 절차입니다. 기관·직급만 표시하며 개인을 식별하는 정보는 싣지 않았습니다.</p>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CASES = [
+    {
+      title: '금감원 2급 → 자산운용사',
+      duration: '1개월',
+      sourceLine: '인사혁신처 2026년 8·9월 퇴직공직자 취업심사 결과',
+      sources: [
+        { label: '2026년 8월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=422&mode=view' },
+        { label: '2026년 9월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=426&mode=view' }
+      ],
+      steps: [
+        { name: '퇴직', date: '출발', def: '출발점 — 퇴직 전 소속 기관·직급', desc: '금감원 2급으로 퇴직.', meta: '금감원 2급' },
+        { name: '취업제한', date: '2026-08', def: '업무관련성 인정 · 1차 심사', desc: '2026년 8월 취업심사에서 업무관련성이 인정돼 취업제한.', meta: '업무관련성 인정\n1차 심사' },
+        { name: '취업승인', date: '2026-09', def: "'특별한 사유' 인정 · 별개 트랙", desc: "2026년 9월 취업승인. 시행령 제34조 제3항 제8·9호의 '특별한 사유'를 인정.", meta: "'특별한 사유' 인정\n별개 트랙" },
+        { name: '출근', date: '1개월', def: '실제 재취업 완료 · 소요 기간', desc: '자산운용사로 실제 재취업 완료. 취업제한(2026-08)에서 취업승인(2026-09)까지 1개월.', meta: '자산운용사\n실제 재취업 완료' }
+      ]
+    },
+    {
+      title: '산자부 정무직 → 대기업 연구소 상근고문',
+      duration: '2개월',
+      sourceLine: '인사혁신처 2026년 8·10월 퇴직공직자 취업심사 결과',
+      sources: [
+        { label: '2026년 8월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=422&mode=view' },
+        { label: '2026년 10월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=431&mode=view' }
+      ],
+      steps: [
+        { name: '퇴직', date: '출발', def: '출발점 — 퇴직 전 소속 기관·직급', desc: '산업통상자원부 정무직으로 퇴직.', meta: '산자부 정무직' },
+        { name: '취업제한', date: '2026-08', def: '업무관련성 인정 · 1차 심사', desc: '2026년 8월 취업심사에서 업무관련성이 인정돼 취업제한.', meta: '업무관련성 인정\n1차 심사' },
+        { name: '취업승인', date: '2026-10', def: "'특별한 사유' 인정 · 별개 트랙", desc: "2026년 10월 취업승인. '특별한 사유'를 인정한 별개 트랙.", meta: "'특별한 사유' 인정\n별개 트랙" },
+        { name: '출근', date: '2026-11', def: '실제 재취업 완료 · 소요 기간', desc: '2026년 11월 출근. 대기업 연구소 상근고문으로 실제 재취업 완료, 소요 2개월.', meta: '대기업 연구소\n상근고문 · 2개월' }
+      ]
+    },
+    {
+      title: '복지부 3급 → 대형 로펌 고문',
+      duration: '2개월',
+      sourceLine: '인사혁신처 2026년 9·11월 퇴직공직자 취업심사 결과',
+      sources: [
+        { label: '2026년 9월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=426&mode=view' },
+        { label: '2026년 11월 취업심사 결과', url: 'https://www.mpm.go.kr/mpm/info/infoEthics/BizEthicsBoard/?boardId=bbs_0000000000000123&cntId=435&mode=view' }
+      ],
+      steps: [
+        { name: '퇴직', date: '출발', def: '출발점 — 퇴직 전 소속 기관·직급', desc: '보건복지부 3급으로 퇴직.', meta: '복지부 3급' },
+        { name: '취업제한', date: '2026-09', def: '업무관련성 인정 · 1차 심사', desc: '2026년 9월 취업심사에서 업무관련성이 인정돼 취업제한.', meta: '업무관련성 인정\n1차 심사' },
+        { name: '취업승인', date: '2026-11', def: "'특별한 사유' 인정 · 별개 트랙", desc: "2026년 11월 취업승인. '특별한 사유'를 인정한 별개 트랙.", meta: "'특별한 사유' 인정\n별개 트랙" },
+        { name: '출근', date: '2개월', def: '실제 재취업 완료 · 소요 기간', desc: '대형 로펌 고문으로 실제 재취업 완료. 취업제한(2026-09)에서 취업승인(2026-11)까지 2개월.', meta: '대형 로펌 고문\n실제 재취업 완료' }
+      ]
+    }
+  ];
+
+  var TURN_KEY = 'revolving-door-3d-turns';
+  var DEG_PER_PX = 0.62;
+
+  function $(sel, el) { return (el || document).querySelector(sel); }
+  function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  var scene = $('#scene');
+  var door = $('#door');
+  var wings = $$('.wing');
+  var turnNumEl = $('#turnNum');
+  var toastEl = $('#revToast');
+  var readout = $('#readout');
+  var liveEl = $('#live');
+  var autoBtn = $('#autoBtn');
+  var autoLabel = $('#autoLabel');
+  var chips = $$('.chip');
+  var stepBtns = $$('.step-btn');
+  var pushLeft = $('#pushLeft');
+  var pushRight = $('#pushRight');
+
+  var angle = 0;
+  var targetAngle = 0;
+  var velocity = 0;       // deg/s
+  var mode = 'idle';      // idle | drag | coast | spring
+  var stepIndex = 0;
+  var caseIndex = 0;
+  var prevRevs = 0;
+  var turnCount = 0;
+  var frontWing = -1;
+  var autoOn = false;
+  var lastAutoAt = 0;
+  var toastTimer = 0;
+  var lastFrame = 0;
+  var drag = null;
+  var reduced = false;
+
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try {
+    var saved = parseInt(window.localStorage.getItem(TURN_KEY) || '', 10);
+    if (isFinite(saved) && saved > 0) turnCount = saved;
+  } catch (e) {}
+  turnNumEl.textContent = String(turnCount);
+
+  /* ── 그리기 ── */
+  function renderCase(animate) {
+    var c = CASES[caseIndex];
+    wings.forEach(function (w, i) {
+      var s = c.steps[i];
+      var front = $('.front', w);
+      $('.w-idx', front).textContent = (i + 1) + '칸';
+      $('.w-date', front).textContent = s.date;
+      var wordEl = $('.w-word', front);
+      wordEl.textContent = s.name;
+      wordEl.style.fontSize = Math.min(42, 112 / s.name.length) + 'px';
+      $('.w-meta', front).textContent = s.meta;
+      $$('.w-dots i', front).forEach(function (d, j) { d.classList.toggle('on', j === i); });
+    });
+    chips.forEach(function (ch, i) {
+      var on = i === caseIndex;
+      ch.classList.toggle('is-on', on);
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    stepBtns.forEach(function (b, i) {
+      $('.sb-name', b).textContent = c.steps[i].name;
+      $('.sb-date', b).textContent = c.steps[i].date;
+    });
+    $('#roBadge').textContent = '사례 ' + (caseIndex + 1);
+    $('#roCaseTitle').textContent = c.title;
+    $('#roDur').textContent = c.duration;
+    $('#roSrcText').textContent = c.sourceLine;
+    var links = $('#roLinks');
+    links.textContent = '';
+    c.sources.forEach(function (src) {
+      var a = document.createElement('a');
+      a.href = src.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = src.label;
+      links.appendChild(a);
+    });
+    if (animate) {
+      readout.classList.remove('swap');
+      void readout.offsetWidth;
+      readout.classList.add('swap');
+    }
+  }
+
+  function renderStep() {
+    var s = CASES[caseIndex].steps[stepIndex];
+    $('#roStep').textContent = (stepIndex + 1) + '칸';
+    $('#roTitle').textContent = s.name;
+    $('#roDate').textContent = s.date;
+    $('#roDef').textContent = s.def;
+    $('#roDesc').textContent = s.desc;
+    stepBtns.forEach(function (b, i) {
+      var on = i === stepIndex;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+
+  function updateFront(a) {
+    var f = mod(Math.round(a / 90), 4);
+    if (f !== stepIndex) {
+      stepIndex = f;
+      renderStep();
+    }
+    if (f !== frontWing) {
+      frontWing = f;
+      wings.forEach(function (w, i) { w.classList.toggle('is-front', i === f); });
+    }
+  }
+
+  function applyTransform() {
+    door.style.transform = 'rotateY(' + angle.toFixed(3) + 'deg)';
+  }
+
+  function announce() {
+    var c = CASES[caseIndex], s = c.steps[stepIndex];
+    liveEl.textContent = '사례 ' + (caseIndex + 1) + ', ' + c.title + ', ' + (stepIndex + 1) + '칸 ' + s.name + '. ' + s.desc;
+  }
+
+  function pulse(el) {
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+
+  function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+  }
+
+  /* ── 물리: 끌기 → 관성 → 가장 가까운 칸에 스냅 ── */
+  function startSpring() {
+    targetAngle = Math.round(angle / 90) * 90;
+    velocity = 0;
+    mode = 'spring';
+  }
+
+  function revsFor(unit) { return Math.trunc(unit / 4); }
+
+  function settle(finalAngle) {
+    var newUnit = Math.round(finalAngle / 90);
+    var newRevs = revsFor(newUnit);
+    var dRev = newRevs - prevRevs;
+
+    if (dRev !== 0) {
+      var n = Math.abs(dRev);
+      turnCount += n;
+      caseIndex = mod(caseIndex + (dRev > 0 ? n : -n), CASES.length);
+      prevRevs = newRevs;
+      try { window.localStorage.setItem(TURN_KEY, String(turnCount)); } catch (e) {}
+      turnNumEl.textContent = String(turnCount);
+      pulse(turnNumEl);
+      renderCase(true);
+      var msg;
+      if (n > 1) msg = dRev > 0 ? (n + '바퀴 완주 — 사례 ' + (caseIndex + 1) + '로') : (n + '바퀴 거꾸로 — 사례 ' + (caseIndex + 1) + '로');
+      else msg = dRev > 0 ? ('한 바퀴 완주 — 사례 ' + (caseIndex + 1) + '로') : ('거꾸로 한 바퀴 — 사례 ' + (caseIndex + 1) + '로');
+      showToast(msg);
+    }
+
+    stepIndex = mod(newUnit, 4);
+    frontWing = stepIndex;
+    wings.forEach(function (w, i) { w.classList.toggle('is-front', i === stepIndex); });
+    renderStep();
+    announce();
+  }
+
+  function push(dir) {
+    if (mode === 'drag') return;
+    var base = (mode === 'spring') ? Math.round(targetAngle / 90) : Math.round(angle / 90);
+    targetAngle = (base + dir) * 90;
+    velocity = 0;
+    mode = 'spring';
+    lastAutoAt = performance.now();
+  }
+
+  function goToStep(s) {
+    if (mode === 'drag') return;
+    var base = (mode === 'spring') ? Math.round(targetAngle / 90) : Math.round(angle / 90);
+    var cur = mod(base, 4);
+    var d = mod(s - cur, 4);
+    if (d === 0) return;
+    if (d === 3) d = -1;
+    targetAngle = (base + d) * 90;
+    velocity = 0;
+    mode = 'spring';
+    lastAutoAt = performance.now();
+  }
+
+  function tick(t) {
+    if (!lastFrame) lastFrame = t;
+    var dt = Math.min(0.05, Math.max(0.001, (t - lastFrame) / 1000));
+    lastFrame = t;
+
+    if (mode === 'coast') {
+      angle += velocity * dt;
+      velocity *= Math.exp(-3.0 * dt);
+      applyTransform();
+      updateFront(angle);
+      if (Math.abs(velocity) < 55) startSpring();
+    } else if (mode === 'spring') {
+      var diff = targetAngle - angle;
+      if (Math.abs(diff) < 0.1) {
+        angle = targetAngle;
+        applyTransform();
+        updateFront(angle);
+        mode = 'idle';
+        velocity = 0;
+        settle(angle);
+      } else {
+        angle += diff * (1 - Math.exp(-12 * dt));
+        applyTransform();
+        updateFront(angle);
+      }
+    } else if (mode === 'idle' && autoOn) {
+      if (t - lastAutoAt > 1150) {
+        lastAutoAt = t;
+        push(1);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ── 포인터(터치·마우스) 드래그 ── */
+  scene.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (drag) return;
+    if (autoOn) stopAuto();
+    drag = { id: e.pointerId, x: e.clientX, angle: angle, lastX: e.clientX, lastT: performance.now(), v: 0 };
+    velocity = 0;
+    mode = 'drag';
+    try { scene.setPointerCapture(e.pointerId); } catch (err) {}
+    scene.classList.add('grabbing');
+  });
+
+  scene.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var now = performance.now();
+    var dx = e.clientX - drag.x;
+    angle = drag.angle + dx * DEG_PER_PX;
+    var dt = Math.max(1, now - drag.lastT);
+    var inst = ((e.clientX - drag.lastX) * DEG_PER_PX) / (dt / 1000);
+    drag.v = drag.v * 0.6 + inst * 0.4;
+    drag.lastX = e.clientX;
+    drag.lastT = now;
+    applyTransform();
+    updateFront(angle);
+  });
+
+  function endDrag(e) {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    var v = drag.v;
+    var stale = performance.now() - drag.lastT > 90;
+    drag = null;
+    scene.classList.remove('grabbing');
+    try { if (e && e.pointerId !== undefined) scene.releasePointerCapture(e.pointerId); } catch (err) {}
+    velocity = (stale || reduced) ? 0 : Math.max(-1000, Math.min(1000, v));
+    if (Math.abs(velocity) > 70) mode = 'coast';
+    else startSpring();
+    lastAutoAt = performance.now();
+  }
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    scene.classList.remove('grabbing');
+    velocity = 0;
+    startSpring();
+  });
+
+  /* ── 사례 전환 · 자동 시연 ── */
+  function setCase(i) {
+    if (i === caseIndex) return;
+    caseIndex = i;
+    renderCase(true);
+    renderStep();
+    announce();
+  }
+
+  function setAuto(on) {
+    autoOn = on;
+    autoBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    autoLabel.textContent = on ? '자동 시연 중' : '자동 시연';
+    if (on) lastAutoAt = performance.now() - 650;
+  }
+  function stopAuto() { if (autoOn) setAuto(false); }
+
+  chips.forEach(function (ch, i) {
+    ch.addEventListener('click', function () { stopAuto(); setCase(i); });
+  });
+  stepBtns.forEach(function (b, i) {
+    b.addEventListener('click', function () { stopAuto(); goToStep(i); });
+  });
+  pushLeft.addEventListener('click', function () { stopAuto(); push(-1); });
+  pushRight.addEventListener('click', function () { stopAuto(); push(1); });
+  autoBtn.addEventListener('click', function () { setAuto(!autoOn); });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stopAuto(); push(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAuto(); push(-1); }
+  });
+
+  /* 테스트·확인용 읽기 전용 훅 */
+  window.__rd3d = {
+    get angle() { return angle; },
+    get step() { return stepIndex; },
+    get caseIndex() { return caseIndex; },
+    get turns() { return turnCount; },
+    get mode() { return mode; },
+    get autoOn() { return autoOn; }
+  };
+
+  renderCase(false);
+  renderStep();
+  updateFront(angle);
+  applyTransform();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 
 불편 접수창구는 `voice/` 폴더(pinkmanlab.com/voice, 데이터는 Supabase)다. 뉴스 글 작업에서는 건드리지 않는다. voice.pinkmanlab.com(Bulpyeon 저장소)은 이 주소로 보내는 안내만 한다.
 
+전관 회전문 아카이브는 `archive/` 폴더(pinkmanlab.com/archive)다. 2026-12-28 choisangmogi-tech/revolving-door-kr 에서 옮겨 왔다. 뉴스 글 작업에서는 건드리지 않는다.
+
 ## 원칙
 - (2026-12-27 사용자 승인) 글은 **허락을 묻지 않고 바로 게시**한다. `draft/YYYY-MM-DD` 브랜치에서 만들고 확인을 마친 뒤 main에 병합한다. 확인에 실패한 글은 게시하지 않고 알린다.
 - 이 결정은 글(카드·노트·주간 글) 게시에만 해당한다. 디자인, 도구, 운영 절차를 바꿀 때는 먼저 사용자에게 묻는다.
