@@ -5,7 +5,7 @@
 
 불편 접수창구는 `voice/` 폴더(pinkmanlab.com/voice, 데이터는 Supabase)다. 뉴스 글 작업에서는 건드리지 않는다. voice.pinkmanlab.com(Bulpyeon 저장소)은 이 주소로 보내는 안내만 한다.
 
-전관 회전문 아카이브는 `archive/` 폴더(pinkmanlab.com/archive)다. 2026-12-28 choisangmogi-tech/revolving-door-kr 에서 옮겨 왔다. 뉴스 글 작업에서는 건드리지 않는다.
+전관 회전문 아카이브는 `archive/` 폴더(pinkmanlab.com/archive)다. 2026-12-28 choisangmogi-tech/revolving-door-kr 에서 옮겨 왔다. 뉴스 글 작업에서는 건드리지 않는다. 티스토리 글 목록은 `archive/index.html`의 `<!-- tistory:` 줄 아래에 사용자가 알려 준 제목·링크로 직접 추가한다(티스토리가 자동 읽기를 막아 두어 자동 수집은 하지 않는다).
 
 ## 원칙
 - (2026-12-27 사용자 승인) 글은 **허락을 묻지 않고 바로 게시**한다. `draft/YYYY-MM-DD` 브랜치에서 만들고 확인을 마친 뒤 main에 병합한다. 확인에 실패한 글은 게시하지 않고 알린다.
