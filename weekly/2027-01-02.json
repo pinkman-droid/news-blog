@@ -1,0 +1,64 @@
+{
+ "date": "2027-01-02",
+ "weekday": "SAT",
+ "title": "검토 보도에서 공습까지 사흘",
+ "summary": "한 주 내내 유가를 흔든 이란 변수가 새해 첫 주말에 실제 공습으로 바뀌었습니다. 휴장 중이던 시장은 4일 개장에서 처음 반응을 보입니다.",
+ "flow": [
+  ["12.30 수", "트럼프 대통령이 마러라고에서 국가안보팀과 이란 대응을 논의했다고 NYT·악시오스가 전함. 최종 결정은 없었음"],
+  ["12.31 목", "이란 군이 유조선 7척이 기뢰에 부딪혔다고 주장(이틀 합계 13척). 브렌트유 7.1% 급등한 90.33달러. 트럼프는 밤에 “임박한 것은 없다”고 말함"],
+  ["1.1 금", "한·미 증시 휴장. 미국 시간 저녁 트럼프가 미국·이스라엘의 공동 작전을 알림"],
+  ["1.2 토", "이란 현지 새벽부터 여러 도시에서 폭발. 이란은 이스라엘과 걸프 국가 쪽으로 미사일·드론 보복"]
+ ],
+ "sections": [
+  {
+   "head": "무엇이 달라졌나",
+   "paras": [
+    "주초의 이란 뉴스는 ‘할지 말지’였습니다. 수요일 안보 회의 보도가 나왔을 때도 최종 결정은 없다고 했고, 목요일 밤 트럼프 대통령은 임박한 공격은 없다면서도 사전에 공격을 알리지는 않겠다고 했다고 CNN을 전한 매체가 보도했습니다. 백악관은 새해 전날 밤 공습은 없었다고도 했습니다.",
+    "금요일 저녁(미국 시간)에는 상황이 바뀌었습니다. 트럼프 대통령이 소셜미디어로 작전을 알렸고, AP는 이란 국영매체가 테헤란과 마슈하드 등에서 폭발을 보도했다고 전했습니다. 이란은 이스라엘 쪽으로 미사일을 쐈고 사우디는 탄도미사일 5발을 요격했다고 밝혔습니다. 이란 안의 사상자 규모는 독립적으로 확인되지 않았습니다."
+   ]
+  },
+  {
+   "head": "왜 시장이 먼저 움직였나",
+   "paras": [
+    "유가는 사실이 나오기 전에 기대치를 먼저 올렸습니다. 수요일 WTI는 3.3% 내렸다가 목요일 5.9% 올랐고, 브렌트는 올해 약 48% 올라 90달러에서 한 해를 마쳤습니다. 연말 거래가 얇아 가격이 헤드라인에 더 크게 흔들린다는 분석가 발언도 있었습니다.",
+    "배경에는 호르무즈 해협이 있습니다. 켑러 집계로 12월 29일까지 7일간 이곳의 원유 통과량은 하루 평균 1,090만 배럴로, 전쟁 전 1,710만 배럴보다 낮았습니다. 공급이 이미 빠듯한 상태라 작은 충격에도 가격이 민감하게 반응합니다(제 해석)."
+   ]
+  },
+  {
+   "head": "엇갈리는 해석",
+   "paras": [
+    "트럼프 대통령은 이번 작전이 행동할 의무였다고 밝혔고, 영국 총리는 통화에서 군사 행동 외의 대안을 촉구했습니다. 이란은 유엔 안보리 긴급 회의를 요청했고, 걸프 국가들은 이란의 공격을 규탄했습니다.",
+    "가격 전망도 갈립니다. 한 분석가는 브렌트가 수일 내 95달러 근처까지 갈 수 있다고 봤고, 로이터가 12월에 조사한 분석가 29명의 2027년 평균 전망은 82.33달러였습니다. 전쟁이 얼마나 오래 가느냐에 따라 어느 쪽이 맞을지 달라집니다."
+   ]
+  }
+ ],
+ "figures": {
+  "head": "한 주 지표 · 12/24(목) 마감 → 한국 12/30, 미국 12/31 마감",
+  "rows": [
+   ["코스피", "5,177.80", "▼1.31%"],
+   ["코스닥", "779.11", "▲5.68%"],
+   ["원·달러", "1,333.0원", "▼2.4원"],
+   ["다우", "49,520.78", "▼2.02%"],
+   ["S&P500", "7,265.61", "▼2.22%"],
+   ["나스닥", "24,493.17", "▼2.76%"]
+  ]
+ },
+ "watch": [
+  "4일(월) 한국·미국 증시 개장 때 유가와 환율, 반도체주의 반응",
+  "이란의 추가 보복 범위와 호르무즈 해협 통행 상황",
+  "3일 테헤란에서 열릴 예정이던 주변국 외교장관 회동이 열리는지",
+  "작전 표적과 지도부 피해에 관한 익명 관리 발언이 공식 확인되는지"
+ ],
+ "comment": [],
+ "sources": [
+  ["CBS News 실시간(2일)", "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"],
+  ["AP·Boston Globe(1일)", "https://www.bostonglobe.com/2027/01/01/world/iran-strikes-explosions/"],
+  ["PBS NewsHour 실시간(1일)", "https://www.pbs.org/newshour/world/live-updates-u-s-israel-launch-new-strikes-against-iran"],
+  ["Nation Thailand(2일)", "https://www.nationthailand.com/news/world/40075325"],
+  ["Nation Thailand 유가(1일)", "https://www.nationthailand.com/news/world/40075289"],
+  ["Eastern Herald(1일)", "https://easternherald.com/market/oil-prices-today-january-1-2027-brent-90-trump-iran-nothing-imminent/"],
+  ["The National(2일)", "https://www.thenationalnews.com/business/energy/2027/01/02/oil-prices-expected-to-surge-further-after-latest-strikes-on-iran/"],
+  ["OilPrice.com(31일)", "https://oilprice.com/latest-energy-news/world-news/oil-prices-jump-45-as-trump-weighs-new-iran-strikes.html"],
+  ["Al Jazeera(31일)", "https://aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran"]
+ ]
+}
